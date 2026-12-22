@@ -6,4 +6,4 @@ Original website code and text are licensed under the [MIT License](LICENSE). Co
 
 Third-party materials retain their own licenses and attribution notices.
 
-The logo in `assets/mega-dos-logo.png` comes from [MD-Design](https://github.com/Mega-DOS/MD-Design) and is offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent rights exist. Credit Mega-DOS contributors and indicate changes when sharing adaptations.
+The logo in `assets/mega-dos-logo.svg` comes from [MD-Design](https://github.com/Mega-DOS/MD-Design) and is offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent rights exist. Credit Mega-DOS contributors and indicate changes when sharing adaptations.
