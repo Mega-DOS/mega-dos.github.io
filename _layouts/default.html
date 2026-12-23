@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}Mega-DOS</title>
+  <style>
+    :root { color-scheme: dark; font-family: ui-monospace, monospace; }
+    body { max-width: 48rem; margin: 12vh auto; padding: 0 1.5rem; background: #1b0823; color: #e9dcec; line-height: 1.6; }
+    h1 { margin: 0; }
+    .logo { display: block; width: min(100%, 38rem); height: auto; }
+    footer { margin-top: 3rem; border-top: 1px solid #614266; font-size: .875rem; }
+    time { color: #efaece; }
+    a { color: #42e8e4; }
+  </style>
+</head>
+<body>
+  <main>
+    {{ content }}
+  </main>
+  <footer>
+    <p>Logo by Mega-DOS contributors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/Mega-DOS/MD-Design">Source</a> · <a href="https://github.com/Mega-DOS/mega-dos.github.io/blob/main/LICENSE">MIT License</a></p>
+  </footer>
+</body>
+</html>

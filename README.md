@@ -11,3 +11,18 @@ The logo in `assets/mega-dos-logo.svg` comes from [MD-Design](https://github.com
 ## Credits
 
 OpenAI Codex co-authored the [agent instructions](AGENTS.md) and [GitHub issue workflow](docs/agents/issue-tracker.md).
+
+## Publishing the blog
+
+Add `_posts/YYYY-MM-DD-short-slug.md` with a unique slug. Copy the title and
+author front matter from the first post and update the credits. Use plain
+Markdown and link to the relevant MD-Design issue for discussion. Keep
+specifications in MD-Design so readers always reach the current draft.
+
+Pages builds main with Jekyll. Check the homepage, /blog/ and /blog/short-slug/
+after publication. The homepage shows the latest three entries. Preserve
+slugs when editing titles or moving hosts. Keep media in assets/blog/short-slug/
+with attribution. If media starts dominating the repository, move those files
+to object storage independently of the articles.
+
+Blog and publishing guide co-authored with OpenAI Codex.

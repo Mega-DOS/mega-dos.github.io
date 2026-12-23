@@ -1,31 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mega-DOS</title>
-  <style>
-    :root { color-scheme: dark; font-family: ui-monospace, monospace; }
-    body { max-width: 48rem; margin: 12vh auto; padding: 0 1.5rem; background: #1b0823; color: #e9dcec; line-height: 1.6; }
-    h1 { margin: 0; }
-    .logo { display: block; width: min(100%, 38rem); height: auto; }
-    a { color: #42e8e4; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1><img class="logo" src="assets/mega-dos-logo.svg" alt="Mega-DOS" width="908" height="224"></h1>
-    <p>An operating system project aiming for a megabyte-scale footprint.</p>
-    <nav aria-label="Project repositories">
-      <ul>
-        <li><a href="https://github.com/Mega-DOS/MD-Core">Core</a></li>
-        <li><a href="https://github.com/Mega-DOS/MD-Design">Design</a></li>
-        <li><a href="https://github.com/Mega-DOS">GitHub organization</a></li>
-      </ul>
-    </nav>
-  </main>
-  <footer>
-    <p>Logo by Mega-DOS contributors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/Mega-DOS/MD-Design">Source</a> · <a href="https://github.com/Mega-DOS/mega-dos.github.io/blob/main/LICENSE">MIT License</a></p>
-  </footer>
-</body>
-</html>
+---
+layout: default
+---
+<h1><img class="logo" src="assets/mega-dos-logo.svg" alt="Mega-DOS" width="908" height="224"></h1>
+<p>An operating system project aiming for a megabyte-scale footprint.</p>
+<nav aria-label="Project repositories">
+  <ul>
+    <li><a href="https://github.com/Mega-DOS/MD-Core">Core</a></li>
+    <li><a href="https://github.com/Mega-DOS/MD-Design">Design</a></li>
+    <li><a href="https://github.com/Mega-DOS">GitHub organization</a></li>
+  </ul>
+</nav>
+
+<h2><a href="/blog/">Blog</a></h2>
+{% for post in site.posts limit:3 %}
+<p><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date_to_string }}</time> · <a href="{{ post.url }}">{{ post.title | escape }}</a></p>
+{% endfor %}
