@@ -35,3 +35,11 @@ $RECYCLE.BIN/
 
 # Keep skills-lock.json tracked and install skills locally.
 /.agents/skills/
+
+# Local Jekyll builds
+/.bundle/
+/vendor/bundle/
+/_site/
+/.jekyll-cache/
+/.jekyll-metadata
+/.sass-cache/

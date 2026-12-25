@@ -1,28 +1,134 @@
 # Mega-DOS website
 
-GitHub Pages website for Mega-DOS.
+[mega-dos.github.io](https://mega-dos.github.io/) · [Blog](https://mega-dos.github.io/blog/) · [Manual](https://mega-dos.github.io/docs/) · [Feeds](https://mega-dos.github.io/feeds/)
 
-Original website code and text are licensed under the [MIT License](LICENSE). Copyright © 2026 Mega-DOS contributors.
+Write in Markdown. GitHub Pages builds the root of `main` with Jekyll.
+A push to that branch publishes the site. The [site checks](.github/workflows/site.yml)
+run separately, so check locally before publishing. Keep specifications in
+[MD-Design](https://github.com/Mega-DOS/MD-Design) and implementation details in
+[MD-Core](https://github.com/Mega-DOS/MD-Core).
 
-Third-party materials retain their own licenses and attribution notices.
+*Website, blog, manual and publishing guide co-authored by Mega-DOS contributors and OpenAI Codex.*
 
-The logo in `assets/mega-dos-logo.svg` comes from [MD-Design](https://github.com/Mega-DOS/MD-Design) and is offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent rights exist. Credit Mega-DOS contributors and indicate changes when sharing adaptations.
+## Preview a change
 
-## Credits
+Use Ruby 3.3 or newer with Bundler. The [Gemfile](Gemfile) pins the
+[Pages renderer and plugins](https://pages.github.com/versions/).
+Only the build needs Ruby. The output is static HTML, CSS, images, local
+fonts and a small search script.
 
-OpenAI Codex co-authored the [agent instructions](AGENTS.md) and [GitHub issue workflow](docs/agents/issue-tracker.md).
+```sh
+bundle config set --local path vendor/bundle
+bundle install
+bundle exec jekyll serve --safe
+```
 
-## Publishing the blog
+Open [localhost:4000](http://localhost:4000/). Edits rebuild automatically.
+Restart the server after changing `_config.yml`. To include unpublished
+posts from `_drafts/`, add `--drafts` to the serve command. This is a
+public repository. Keep private drafts outside Git.
 
-Add `_posts/YYYY-MM-DD-short-slug.md` with a unique slug. Copy the title and
-author front matter from the first post and update the credits. Use plain
-Markdown and link to the relevant MD-Design issue for discussion. Keep
-specifications in MD-Design so readers always reach the current draft.
+## Write a post
 
-Pages builds main with Jekyll. Check the homepage, /blog/ and /blog/short-slug/
-after publication. The homepage shows the latest three entries. Preserve
-slugs when editing titles or moving hosts. Keep media in assets/blog/short-slug/
-with attribution. If media starts dominating the repository, move those files
-to object storage independently of the articles.
+Start in `_drafts/my-post.md` or create `_posts/YYYY-MM-DD-my-post.md`.
+The filename sets the publication day in UTC and the permanent address
+`/blog/my-post/`. Give every post a unique slug. A new title can keep the
+same filename. Use the following front matter and replace the sample credits
+with the contributors to the post.
 
-Blog and publishing guide co-authored with OpenAI Codex.
+```markdown
+---
+title: "A second look at the boot image"
+description: "What changed when we rebuilt the monitor?"
+topic: Stage 0
+author: Mega-DOS contributors, co-authored with OpenAI Codex
+---
+
+Start with the first paragraph. The layout supplies the title.
+
+## A section
+
+Link to the [manual](/docs/) or the relevant design issue.
+```
+
+The topic is optional. Without a description the post list uses the first
+paragraph. Put media under `assets/blog/my-post/` with attribution and useful
+alt text. Set `image: /assets/blog/my-post/example.png` for the share preview.
+Move large media to object storage if it begins to dominate the repository.
+
+To publish a draft, move it to `_posts/` with the date prefix. Check the
+homepage, archive and post. The homepage shows the latest three entries.
+The [Atom feed](https://mega-dos.github.io/feed.xml) carries full posts.
+[RSS](https://mega-dos.github.io/rss.xml) carries summaries.
+
+## Add a manual page
+
+Create `_manual/my-guide.md` for `/docs/my-guide/`. Keep the filename stable.
+Set `date` to the most recent substantial revision so the
+[manual feed](https://mega-dos.github.io/docs/feed.xml) picks it up.
+Use a unique numeric order and keep pages of a group together. The index,
+sidebar and previous and next links follow this order.
+
+```markdown
+---
+title: "Read a buffer"
+description: "Find the last byte of a transfer."
+group: Guides
+order: 35
+date: 2026-12-25
+author: Mega-DOS contributors, co-authored with OpenAI Codex
+---
+
+State the result and link to any prerequisites.
+
+## Read the last byte
+
+Use [`PEEK`](/docs/commands/#peek) with a hexadecimal offset.
+```
+
+Use **Quick start** for the shortest working session, **Learn** for concepts,
+**Guides** for tasks and **Reference** for command syntax. A featured page
+adds `featured: true` and one of `icon: monitor`, `chip`, `disk` or `folder`.
+Reserve these for homepage links. Put PC setup commands in `sh` fences and
+commands entered at the monitor in `text` fences. Try both in a disposable guest.
+
+## Check and publish
+
+```sh
+bundle exec ruby scripts/check.rb
+```
+
+This builds production output under `_site/` and checks page links,
+fragments, canonical addresses, the search index, sitemap and feeds.
+Commit the updated [URL list](scripts/urls.txt) with new pages and headings.
+Preserve old heading IDs with Kramdown’s `{: #old-id }` or keep an alias.
+Leave a forwarding page at any retired address. CI also checks monitor verbs
+and test names against the MD-Core revision pinned in the workflow. To check
+a local checkout, run `MD_CORE=/path/to/MD-Core bundle exec ruby scripts/check.rb`.
+
+Preview narrow and wide screens. Try the search button or press `/`.
+Search loads `/search.json` on demand. Every article is reachable with
+JavaScript disabled. After publishing, check the Pages deployment, the
+new page and its feed on the live site.
+
+## License and credits
+
+Original website code and text are licensed under the [MIT License](LICENSE).
+Copyright © 2026 Mega-DOS contributors. Third-party materials retain their
+own licenses and attribution notices.
+
+- The [logo](assets/mega-dos-logo.svg) and [disk mark](assets/mega-dos-mark.svg)
+  come unchanged from [MD-Design](https://github.com/Mega-DOS/MD-Design).
+  Offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  to the extent rights exist. Credit Mega-DOS contributors and indicate
+  changes when sharing adaptations.
+- Mega-DOS contributors and OpenAI Codex created the pixel lettering and icons.
+  The [workstation illustration](assets/workstation.webp) was generated with
+  OpenAI image generation and encoded as WebP. The [monitor screenshot](assets/blog/dos-mode/exam.png)
+  is guest output from [MD-Core](https://github.com/Mega-DOS/MD-Core/tree/4ae102f3ac9f2381da4f5d666606a1975fb0475f)
+  by Mega-DOS contributors, under the [MIT License](https://github.com/Mega-DOS/MD-Core/blob/main/LICENSE).
+- Self-hosted Latin WOFF2 files from Fontsource 6.0.0 include
+  [Space Grotesk](assets/fonts/space-grotesk-license.txt) and
+  [IBM Plex Mono](assets/fonts/ibm-plex-mono-license.txt), both under SIL OFL 1.1.
+- OpenAI Codex co-authored the [agent instructions](AGENTS.md) and
+  [GitHub issue workflow](docs/agents/issue-tracker.md).

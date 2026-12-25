@@ -1,0 +1,22 @@
+<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+  {%- case include.name -%}
+  {%- when 'feed' -%}
+    <circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M3 11a10 10 0 0 1 10 10M3 4a17 17 0 0 1 17 17" stroke-width="2.8"/>
+  {%- when 'external' -%}
+    <path d="M5 19 19 5M6 5h13v13"/>
+  {%- when 'arrow' -%}
+    <path d="M2 12h19m-8-8 8 8-8 8"/>
+  {%- when 'chevron' -%}
+    <path d="m9 5 7 7-7 7"/>
+  {%- when 'search' -%}
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+  {%- when 'close' -%}
+    <path d="M5 5l14 14M5 19 19 5"/>
+  {%- when 'book' -%}
+    <path d="M2 4h6q4 0 4 3v14q0-3-4-3H2zm20 0h-6q-4 0-4 3v14q0-3 4-3h6z"/>
+  {%- when 'terminal' -%}
+    <path d="m3 5 7 7-7 7m9-1h10" stroke-width="3"/>
+  {%- when 'code' -%}
+    <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/>
+  {%- endcase -%}
+</svg>

@@ -1,0 +1,25 @@
+name: Check website
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Mega-DOS/MD-Core
+          ref: 4ae102f3ac9f2381da4f5d666606a1975fb0475f
+          path: vendor/MD-Core
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: bundle exec ruby scripts/check.rb
+        env:
+          MD_CORE: vendor/MD-Core
+      - run: git diff --exit-code -- scripts/urls.txt

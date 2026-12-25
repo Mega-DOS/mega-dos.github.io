@@ -1,0 +1,25 @@
+---
+layout: default
+section: Documentation
+title: Documentation
+description: Boot the Mega-DOS monitor in QEMU, inspect its memory and try the Stage 0 commands.
+---
+<div class="wrap reading archive">
+  <div class="section-title">
+    <h1>Documentation</h1>
+    <a href="{{ '/feeds/#documentation' | relative_url }}">{% include icon.html name="feed" %} Subscribe</a>
+  </div>
+  {% assign pages = site.manual | sort: 'order' | group_by: 'group' %}
+  {% for group in pages %}
+    <section class="group">
+      <h2>{{ group.name | escape }}</h2>
+      {% for doc in group.items %}
+        {% include doc-row.html %}
+      {% endfor %}
+    </section>
+  {% endfor %}
+  <section class="group prose">
+    <h2>Project sources</h2>
+    <p>Trace the <a href="https://github.com/Mega-DOS/MD-Core/blob/main/CONTEXT-MAP.md">running code in MD-Core</a> or explore the <a href="https://github.com/Mega-DOS/MD-Design#draft-specifications">draft specifications in MD-Design</a>. The drafts also describe work planned for future stages.</p>
+  </section>
+</div>

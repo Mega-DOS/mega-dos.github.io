@@ -1,4 +1,6 @@
 ---
+topic: Design
+description: Can a small computer rebuild its own operating system and tools, then boot the result?
 title: Design work begins on Mega-DOS
 author: Mega-DOS contributors, co-authored with OpenAI Codex
 ---

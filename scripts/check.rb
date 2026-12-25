@@ -1,0 +1,118 @@
+# Build production HTML and check what readers and feed clients actually get.
+# Mega-DOS contributors and OpenAI Codex. See README.md for usage.
+ENV["JEKYLL_ENV"] = "production"
+require "jekyll"
+require "json"
+require "nokogiri"
+require "pathname"
+require "uri"
+
+Dir.chdir(File.expand_path("..", __dir__))
+site = Jekyll::Site.new(Jekyll.configuration("safe" => true))
+site.process
+origin = site.config.fetch("url")
+root = Pathname(site.dest)
+pages = root.glob("**/*.html").to_h do |file|
+  path = "/" + file.relative_path_from(root).to_s.delete_suffix("index.html")
+  [path, Nokogiri::HTML5(file.read, nil, "UTF-8")]
+end
+
+# Check both directions, including duplicate slugs that Jekyll would overwrite.
+posts = site.posts.docs.sort_by(&:date).reverse
+manual = site.collections.fetch("manual").docs.sort_by { |doc| doc.data.fetch("order") }
+items = posts + manual
+abort "Each manual page needs its own order" unless manual.map { |d| d.data["order"] }.uniq.size == manual.size
+items.each do |doc|
+  required = %w[title author]
+  required += %w[date group description order] if doc.collection.label == "manual"
+  required.each do |field|
+    abort "#{doc.path} needs #{field}" if doc.data[field].to_s.strip.empty?
+  end
+end
+index = JSON.parse(root.join("search.json").read)
+paths = items.map(&:url).sort
+abort "Missing or duplicate entry in search" unless index.map { |e| e.fetch("url") }.sort == paths.uniq && paths.uniq == paths
+abort "Empty search entry" if index.any? { |e| %w[title section text].any? { |key| e[key].to_s.empty? } }
+
+# Resolve links from the page that owns them, including canonical feed URLs.
+def check_link(raw, from, origin, root, pages)
+  uri = URI.join(origin + from, raw)
+  return unless uri.host == URI(origin).host
+  path = URI::DEFAULT_PARSER.unescape(uri.path)
+  target = root.join(path.delete_prefix("/"))
+  abort "#{from} links to missing #{raw}" unless pages.key?(path) || target.file?
+  if uri.fragment && !uri.fragment.empty? && pages.key?(path)
+    anchor = URI::DEFAULT_PARSER.unescape(uri.fragment)
+    abort "#{from} links to missing #{raw}" unless pages[path].css("[id]").any? { |node| node["id"] == anchor }
+  end
+end
+
+urls = []
+pages.each do |path, page|
+  abort "Expected one main heading at #{path}" unless page.css("main h1").size == 1
+  abort "Invalid canonical URL at #{path}" unless page.at_css('link[rel="canonical"]')["href"] == origin + path
+  ids = page.css("[id]").map { |node| node["id"] }
+  abort "Duplicate ID at #{path}" unless ids == ids.uniq
+  urls << path
+  page.css("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each { |h| urls << "#{path}##{h["id"]}" }
+  page.css("[href], [src], [data-index]").each do |node|
+    check_link(node["href"] || node["src"] || node["data-index"], path, origin, root, pages)
+  end
+end
+
+def xml(file)
+  Nokogiri::XML(file.read) { |cfg| cfg.strict.nonet }.remove_namespaces!
+end
+
+sitemap = xml(root.join("sitemap.xml")).css("loc").map(&:text)
+abort "Unexpected sitemap entries" unless sitemap.sort == (pages.keys - ["/404.html"]).map { |path| origin + path }.sort
+{"/feed.xml" => posts, "/docs/feed.xml" => manual, "/rss.xml" => posts}.each do |path, docs|
+  feed = xml(root.join(path.delete_prefix("/")))
+  abort "Incorrect self link in #{path}" unless feed.at_css('link[rel="self"]')["href"] == origin + path
+  links = if path == "/rss.xml"
+            feed.css("item > link").map(&:text)
+          else
+            feed.css("entry").map do |entry|
+              abort "Missing full text in #{path}" if entry.at_css("content").text.strip.empty?
+              entry.at_css("link")["href"]
+            end
+          end
+  expected = docs.sort_by(&:date).reverse.first(10)
+  abort "Wrong entries in #{path}" unless links.sort == expected.map { |doc| origin + doc.url }.sort
+  urls << path
+end
+
+# The command dispatcher and its TEST subcommands are the public interface.
+reference = pages.fetch("/docs/commands/")
+entries = reference.css(".prose h3")
+verbs = entries.map(&:text)
+if ENV["MD_CORE"]
+  source = File.read(File.join(ENV.fetch("MD_CORE"), "monitor/monitor.c"))
+  expected = source.scan(/equal\(op, "([A-Z]+)"\)/).flatten.uniq
+  abort "Monitor command coverage changed" unless verbs.sort == expected.sort
+  tests = source.scan(/equal\(op, "TEST"\) && equal\(word\[1\], "([A-Z]+)"\)/).flatten
+  abort "TEST coverage changed" unless reference.css("tbody tr td:first-child").map(&:text).sort == tests.sort
+end
+entries.each do |heading|
+  abort "Missing concept for #{heading.text}" unless heading.next_element.at_css('a[href^="/docs/stage-0/#"]')
+end
+manual.reject { |doc| doc.data["group"] == "Reference" }.each do |doc|
+  page = pages.fetch(doc.url)
+  page.css(".prose p code, .prose li code").each do |code|
+    next unless verbs.include?(code.text)
+    expected = "/docs/commands/##{code.text.downcase}"
+    abort "Unlinked #{code.text} at #{doc.url}" unless code.parent["href"] == expected
+  end
+  page.css(".prose .language-text pre").each do |block|
+    block.text.lines.each do |line|
+      abort "Unknown command in #{doc.url}: #{line}" unless verbs.include?(line.split.first)
+    end
+  end
+end
+
+# Keep historical URLs, including fragments. An old ID may survive as an alias.
+manifest = Pathname("scripts/urls.txt")
+previous = manifest.exist? ? manifest.readlines(chomp: true) : []
+(previous - urls).each { |url| check_link(url, "/", origin, root, pages) }
+manifest.write((previous | urls).sort.join("\n") + "\n")
+puts "Checked #{pages.size} pages, #{paths.size} search entries, 3 feeds, sitemap and #{verbs.size} monitor commands."
