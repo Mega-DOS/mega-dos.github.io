@@ -38,17 +38,17 @@ jobs:
     if: needs.source.outputs.revision != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Mega-DOS/MD-Design
           ref: ${{ needs.source.outputs.revision }}
           fetch-depth: 0
           path: vendor/MD-Design
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Mega-DOS/MD-Core
           ref: 4ae102f3ac9f2381da4f5d666606a1975fb0475f
@@ -58,7 +58,7 @@ jobs:
         with:
           ruby-version: '3.3'
           bundler-cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
@@ -68,7 +68,7 @@ jobs:
           MD_CORE: vendor/MD-Core
           MD_DESIGN: vendor/MD-Design
       - run: git diff --exit-code -- scripts/urls.txt
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: _site
@@ -86,4 +86,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
