@@ -1,0 +1,41 @@
+---
+layout: default
+title: System design
+section: Design
+description: Read the Mega-DOS design specifications and architecture decision records, from the reference machine to the native tools.
+---
+<div class="wrap archive design-index">
+  <header>
+    <p class="eyebrow">MD-Design</p>
+    <h1>System design</h1>
+    <p>The specifications describe what Mega-DOS should do. The architecture decision records (ADRs) explain why we chose each approach. For what runs today, see the <a href="/docs/">manual</a>.</p>
+  </header>
+  <nav class="design-links" aria-label="Design sections">
+    <a href="#specifications">Specifications</a>
+    <a href="#decisions">Architecture decisions</a>
+    <a href="https://github.com/Mega-DOS/MD-Design/blob/{{ site.data.design_revision }}/GLOSSARY.md">Glossary {% include icon.html name="external" %}</a>
+  </nav>
+  {% for kind in (1..2) %}
+    {% if kind == 1 %}
+      {% assign label = "Spec" %}
+      {% assign title = "Design specifications" %}
+      {% assign anchor = "specifications" %}
+    {% else %}
+      {% assign label = "ADR" %}
+      {% assign title = "Architecture decision records" %}
+      {% assign anchor = "decisions" %}
+    {% endif %}
+    {% assign entries = site.data.design | where: "kind", label %}
+    <section class="design-list" id="{{ anchor }}">
+      <div class="section-title"><h2>{{ title }}</h2><span>{{ entries.size }} documents</span></div>
+      {% for entry in entries %}
+        <a class="doc-row" href="{{ entry.url }}">
+          <span class="number">{{ entry.number }}</span>
+          <div><strong>{{ entry.heading | escape }}</strong><p>{{ entry.description | escape }}</p></div>
+          {% include icon.html name="chevron" %}
+        </a>
+      {% endfor %}
+    </section>
+  {% endfor %}
+  {% include design-credit.html %}
+</div>

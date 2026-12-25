@@ -1,0 +1,31 @@
+{% assign meta = page | metadata %}
+  <title>{{ meta.title | escape }}</title>
+  <meta name="description" content="{{ meta.description | escape }}">
+  <meta name="author" content="{{ page.author | default: site.author | escape }}">
+  <meta name="theme-color" content="#0c0b1b">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {% if page.url == "/404.html" %}
+  <meta name="robots" content="noindex">
+  {% else %}
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="{{ meta.title | escape }}">
+  <meta property="og:description" content="{{ meta.description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="{{ meta.type }}">
+  <meta property="og:image" content="{{ meta.image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="{{ meta.alt | escape }}">
+  {% if meta.type == 'article' %}<meta property="article:section" content="{{ meta.label | escape }}">{% endif %}
+  {% if meta.published %}<meta property="article:published_time" content="{{ meta.published }}">{% endif %}
+  {% if meta.modified %}<meta property="article:modified_time" content="{{ meta.modified }}">{% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ meta.title | escape }}">
+  <meta name="twitter:description" content="{{ meta.description | escape }}">
+  <meta name="twitter:image" content="{{ meta.image }}">
+  <meta name="twitter:image:alt" content="{{ meta.alt | escape }}">
+  <script type="application/ld+json">{{ meta.schema }}</script>
+  {% endif %}

@@ -1,5 +1,6 @@
 ---
 title: Inspect the boot image
+seo_description: Send the Mega-DOS boot image to a QEMU guest and use EXAM to find its DOS stub and the last byte of an interrupted transfer.
 description: Read a file from guest RAM, byte by byte.
 group: Guides
 order: 30

@@ -2,7 +2,7 @@
 layout: null
 sitemap: false
 ---
-{% assign pages = site.posts | concat: site.manual %}
+{% assign pages = site.posts | concat: site.manual | concat: site.data.design %}
 [
   {% for item in pages %}
     {

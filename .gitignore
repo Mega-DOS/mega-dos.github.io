@@ -43,3 +43,4 @@ $RECYCLE.BIN/
 /.jekyll-cache/
 /.jekyll-metadata
 /.sass-cache/
+/node_modules/

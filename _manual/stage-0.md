@@ -1,5 +1,6 @@
 ---
 title: Inside Stage 0
+seo_description: Learn how the Mega-DOS reference PC boots, how the machine monitor uses memory and what it will take for the system to build itself.
 description: Meet the machine and its memory model.
 group: Learn
 order: 20
@@ -16,7 +17,7 @@ Start with a host that can do both. Move one job at a time to the new system.
 
 The host builds a boot image and starts a disposable PC in QEMU. This PC is
 the guest. It has one x86-64 CPU, 128 MiB of RAM and a virtual NVMe disk.
-The [reference machine decision](https://github.com/Mega-DOS/MD-Design/blob/main/docs/adr/0006-first-reference-machine.md)
+The [reference machine decision](/design/adr/0006/)
 explains the change from the original 16 MiB target.
 
 UEFI firmware starts the image. After the image gives up firmware services,

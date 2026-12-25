@@ -1,5 +1,6 @@
 ---
 title: Monitor commands
+seo_description: Find syntax and results for Mega-DOS monitor commands, including memory inspection, serial file transfers and running a program.
 description: Look up syntax, arguments and results.
 group: Reference
 order: 40

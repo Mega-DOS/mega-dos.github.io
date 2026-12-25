@@ -3,16 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title }}</title>
-  {% assign summary = page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace | escape %}
-  <meta name="description" content="{{ summary }}">
-  <meta name="theme-color" content="#0c0b1b">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
-  <meta property="og:description" content="{{ summary }}">
-  <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:image" content="{{ page.image | default: '/assets/workstation.webp' | absolute_url }}">
-  <meta property="og:type" content="{% if page.collection %}article{% else %}website{% endif %}">
+  {% include metadata.html %}
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/mega-dos-mark.svg' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
   <link rel="alternate" type="application/atom+xml" title="Mega-DOS blog" href="{{ '/feed.xml' | absolute_url }}">
@@ -29,9 +20,10 @@
         <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
         <a href="{{ '/blog/' | relative_url }}"{% if page.section == 'Blog' %} aria-current="true"{% endif %}>Blog</a>
         <a href="{{ '/docs/' | relative_url }}"{% if page.section == 'Documentation' %} aria-current="true"{% endif %}>Documentation</a>
+        <a href="{{ '/design/' | relative_url }}"{% if page.section == 'Design' %} aria-current="true"{% endif %}>Design</a>
       </nav>
       <div class="utilities">
-        <button id="open-search" aria-label="Search posts and documentation" aria-haspopup="dialog" hidden>{% include icon.html name="search" %}<span>Search</span><kbd>/</kbd></button>
+        <button id="open-search" aria-label="Search posts, documentation and design" aria-haspopup="dialog" hidden>{% include icon.html name="search" %}<span>Search</span><kbd>/</kbd></button>
         <a href="https://github.com/Mega-DOS">GitHub {% include icon.html name="external" %}</a>
         <a class="feeds" aria-label="Subscribe to feeds" title="Subscribe to feeds" href="{{ '/feeds/' | relative_url }}">{% include icon.html name="feed" %}</a>
       </div>
@@ -45,18 +37,18 @@
       <nav aria-label="Project resources">
         <img src="{{ '/assets/mega-dos-mark.svg' | relative_url }}" width="32" height="32" alt="Mega-DOS">
         <a href="https://github.com/Mega-DOS/MD-Core">Core</a>
-        <a href="https://github.com/Mega-DOS/MD-Design">Design</a>
+        <a href="https://github.com/Mega-DOS/MD-Design">MD-Design</a>
         <a href="https://github.com/Mega-DOS/mega-dos.github.io">Website</a>
         <a href="{{ '/feeds/' | relative_url }}">{% include icon.html name="feed" %} Feeds</a>
       </nav>
-      <p>© 2026 Mega-DOS contributors · <a href="https://github.com/Mega-DOS/mega-dos.github.io/blob/main/LICENSE">MIT License</a><br>
+      <p>© 2026 Mega-DOS contributors · <a href="https://github.com/Mega-DOS/mega-dos.github.io/blob/main/LICENSE">Site code · MIT</a><br>
       <a href="https://github.com/Mega-DOS/MD-Design">Logo by Mega-DOS contributors</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     </div>
   </footer>
   <dialog aria-label="Search Mega-DOS" data-index="{{ '/search.json' | relative_url }}">
     <form method="dialog">
       {% include icon.html name="search" %}
-      <input type="text" role="searchbox" inputmode="search" aria-label="Search blog and documentation" placeholder="Search blog and docs" autofocus>
+      <input type="text" role="searchbox" inputmode="search" aria-label="Search blog, docs and design" placeholder="Search blog, docs and design" autofocus>
       <button aria-label="Close search">{% include icon.html name="close" %}</button>
     </form>
     <p role="status"></p>

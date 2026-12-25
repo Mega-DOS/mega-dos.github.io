@@ -1,32 +1,56 @@
 # Mega-DOS website
 
-[mega-dos.github.io](https://mega-dos.github.io/) · [Blog](https://mega-dos.github.io/blog/) · [Manual](https://mega-dos.github.io/docs/) · [Feeds](https://mega-dos.github.io/feeds/)
+[mega-dos.github.io](https://mega-dos.github.io/) · [Blog](https://mega-dos.github.io/blog/) · [Manual](https://mega-dos.github.io/docs/) · [Design](https://mega-dos.github.io/design/) · [Feeds](https://mega-dos.github.io/feeds/)
 
-Write in Markdown. GitHub Pages builds the root of `main` with Jekyll.
-A push to that branch publishes the site. The [site checks](.github/workflows/site.yml)
-run separately, so check locally before publishing. Keep specifications in
-[MD-Design](https://github.com/Mega-DOS/MD-Design) and implementation details in
-[MD-Core](https://github.com/Mega-DOS/MD-Core).
+Write in Markdown. The [Pages workflow](.github/workflows/site.yml) builds
+the site with Jekyll, checks links and metadata, renders social previews
+and deploys a successful build of `main`. Pull requests run the same checks
+without publishing. Keep specifications in [MD-Design](https://github.com/Mega-DOS/MD-Design)
+and implementation details in [MD-Core](https://github.com/Mega-DOS/MD-Core).
 
 *Website, blog, manual and publishing guide co-authored by Mega-DOS contributors and OpenAI Codex.*
 
 ## Preview a change
 
-Use Ruby 3.3 or newer with Bundler. The [Gemfile](Gemfile) pins the
-[Pages renderer and plugins](https://pages.github.com/versions/).
-Only the build needs Ruby. The output is static HTML, CSS, images, local
-fonts and a small search script.
+Use Ruby 3.3 or newer with Bundler and a full Git checkout of MD-Design
+alongside this repository or at `~/Developer/MD-Design`. For another location,
+set `MD_DESIGN` to the checkout path. The output is static HTML, CSS,
+images, local fonts and a small search script.
 
 ```sh
 bundle config set --local path vendor/bundle
 bundle install
-bundle exec jekyll serve --safe
+bundle exec jekyll serve
 ```
 
 Open [localhost:4000](http://localhost:4000/). Edits rebuild automatically.
 Restart the server after changing `_config.yml`. To include unpublished
 posts from `_drafts/`, add `--drafts` to the serve command. This is a
 public repository. Keep private drafts outside Git.
+
+## Publish a spec or architecture decision
+
+Edit only the numbered Markdown files in [docs/specs](https://github.com/Mega-DOS/MD-Design/tree/main/docs/specs)
+or [docs/adr](https://github.com/Mega-DOS/MD-Design/tree/main/docs/adr) in MD-Design.
+Keep the number at the beginning of the filename and the title in the first
+level-one heading. Use regular relative Markdown links. No front matter is
+needed. A spec such as `02-reference-machine.md` lives at `/design/specs/02/`.
+An ADR such as `0006-first-reference-machine.md` lives at `/design/adr/0006/`.
+
+The [importer](_plugins/design.rb) reads the checkout’s committed HEAD.
+Restart the preview after committing in MD-Design. The importer uses
+questions from the spec table in MD-Design’s README when available.
+It resolves links among design pages locally. Links to the glossary,
+research and other files open on GitHub at the same revision. Preserve
+existing heading IDs when revising a document. The deployed [design URL list](https://mega-dos.github.io/design/urls.txt)
+includes its headings and is generated on each build.
+
+The workflow checks MD-Design’s `main` hourly at minute 23 UTC and skips
+unchanged revisions. Pushes to the website’s `main` and manual runs of
+[Build and publish website](https://github.com/Mega-DOS/mega-dos.github.io/actions/workflows/site.yml)
+on that branch rebuild immediately. Check [the published revision](https://mega-dos.github.io/design/revision.txt)
+or the source link on a document. Keep the Pages publishing source set
+to GitHub Actions so the importer and image renderer can run.
 
 ## Write a post
 
@@ -92,6 +116,25 @@ adds `featured: true` and one of `icon: monitor`, `chip`, `disk` or `folder`.
 Reserve these for homepage links. Put PC setup commands in `sh` fences and
 commands entered at the monitor in `text` fences. Try both in a disposable guest.
 
+## Link previews and search
+
+Each public page derives its share card, Open Graph and X tags, canonical
+link and JSON-LD from the same title and description. Use `seo_description`
+for a longer description when the list summary is short. A post or manual
+page can set `image` to a site-local path to include a screenshot on the card.
+Search and the sitemap include all design pages. The blog and manual feeds
+keep their original scope.
+
+The preview server renders the HTML metadata. To generate the actual
+1200 × 630 PNGs in `_site/assets/cards/`, use Node 24 and run the release check.
+The build uses headless Chromium to typeset [the card template](scripts/card.html).
+
+```sh
+npm ci --ignore-scripts
+npx playwright-core install chromium --only-shell
+bundle exec ruby scripts/check.rb --cards
+```
+
 ## Check and publish
 
 ```sh
@@ -100,7 +143,8 @@ bundle exec ruby scripts/check.rb
 
 This builds production output under `_site/` and checks page links,
 fragments, canonical addresses, the search index, sitemap and feeds.
-Commit the updated [URL list](scripts/urls.txt) with new pages and headings.
+Commit the updated [URL list](scripts/urls.txt) with new website pages
+and headings. Imported documents have their own generated list.
 Preserve old heading IDs with Kramdown’s `{: #old-id }` or keep an alias.
 Leave a forwarding page at any retired address. CI also checks monitor verbs
 and test names against the MD-Core revision pinned in the workflow. To check
@@ -117,6 +161,10 @@ Original website code and text are licensed under the [MIT License](LICENSE).
 Copyright © 2026 Mega-DOS contributors. Third-party materials retain their
 own licenses and attribution notices.
 
+- Design specifications and architecture decision records by Mega-DOS
+  contributors and OpenAI Codex come from [MD-Design](https://github.com/Mega-DOS/MD-Design)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The site
+  adapts their layout, internal links and summaries.
 - The [logo](assets/mega-dos-logo.svg) and [disk mark](assets/mega-dos-mark.svg)
   come unchanged from [MD-Design](https://github.com/Mega-DOS/MD-Design).
   Offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

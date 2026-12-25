@@ -288,3 +288,51 @@ dialog a { display: block; padding-block: 1rem; border-bottom: 1px solid var(--b
 @media (prefers-reduced-motion: no-preference) {
   .button, .doc-row svg { transition: transform .15s ease, background-color .15s }
 }
+
+/* The design library shares the manual's reading column, with local navigation. */
+.design-index { max-width: 56rem; padding-block: clamp(2.5rem, 6vw, 5rem) 5rem }
+.design-index h1 { margin-block: .5rem 1.25rem }
+.design-index header > p:last-child { max-width: 66ch; font-size: 1.2rem; color: var(--muted) }
+.design-index .eyebrow { justify-content: start }
+.design-links, .design-pointer { margin-block: 1.6rem }
+.design-links { display: flex; gap: .9rem 1.8rem; flex-wrap: wrap; font: 600 .95rem var(--mono) }
+.design-links .icon, .design .byline .icon { width: 1em; height: 1em }
+.design-links a, .design-pointer a, .design-index header a, .byline a { color: var(--cyan) }
+.design-links a:hover, .design-pointer a:hover, .design-index header a:hover, .byline a:hover { text-decoration: underline }
+.design-list { margin: 3.75rem 0; scroll-margin-top: 2rem }
+.design-list .section-title span { font: .88rem var(--mono); color: var(--muted) }
+.design-list .number { min-width: 3.5rem; text-align: center; font: 600 1.2rem var(--mono); color: var(--pink) }
+#decisions .number { color: var(--peach) }
+.design h1 { font-size: clamp(2.1rem, 3.6vw, 3.25rem) }
+.design aside { position: sticky; top: 2rem; max-height: calc(100vh - 4rem); overflow: auto; padding: .5rem }
+.design aside p { margin: 1.8rem 0 .7rem; color: var(--muted) }
+.design aside nav a, .mobile-toc a { display: block; padding: .5rem .85rem; font-size: .94rem; line-height: 1.4; border-left: 2px solid var(--border) }
+.design aside nav a:hover { border-color: var(--cyan) }
+.design .prose { margin-block: 2rem 3rem }
+.design .prose > p:first-child > em:only-child { color: var(--muted); font-size: .9rem }
+.design .prose :is(ol, ul) { padding-left: 1.5em }
+.design .prose li + li { margin-top: .45rem }
+.design .prose table { font-size: .87em; line-height: 1.55 }
+.design .prose :is(th, td) { min-width: 8rem; vertical-align: top; overflow-wrap: normal }
+.design .prose td code { overflow-wrap: anywhere }
+.mobile-toc { display: none }
+@media (min-width: 971px) and (max-width: 1140px) {
+  .bar { gap: 1.8rem }
+  .bar nav { gap: 1.5rem }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  .bar, .bar nav, .utilities { gap: 1rem }
+}
+@media (max-width: 760px) {
+  .bar nav { gap: 5vw }
+  .design aside { position: static; margin-bottom: 1.5rem; padding: 0 }
+  .design aside nav { display: none }
+  .mobile-toc { display: block; margin-top: 1.5rem }
+  .mobile-toc summary { padding: .6rem 0; font: 600 1rem var(--mono); color: var(--cyan); cursor: pointer }
+  .design-list .number { min-width: 2.6rem; font-size: 1rem }
+  .design-list .doc-row { gap: .65rem }
+  .design-list .doc-row strong { font-size: 1.08rem }
+}
+@media (max-width: 380px) {
+  .bar nav { gap: 3.7vw; font-size: .8rem }
+}

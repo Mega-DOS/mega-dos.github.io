@@ -5,6 +5,9 @@
 /blog/dos-mode/
 /blog/dos-mode/#the-other-file-on-the-screen
 /blog/dos-mode/#try-it
+/design/
+/design/#decisions
+/design/#specifications
 /docs/
 /docs/commands/
 /docs/commands/#abort

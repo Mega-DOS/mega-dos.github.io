@@ -6,9 +6,10 @@ require "json"
 require "nokogiri"
 require "pathname"
 require "uri"
+require_relative "metadata"
 
 Dir.chdir(File.expand_path("..", __dir__))
-site = Jekyll::Site.new(Jekyll.configuration("safe" => true))
+site = Jekyll::Site.new(Jekyll.configuration({}))
 site.process
 origin = site.config.fetch("url")
 root = Pathname(site.dest)
@@ -30,7 +31,7 @@ items.each do |doc|
   end
 end
 index = JSON.parse(root.join("search.json").read)
-paths = items.map(&:url).sort
+paths = (items.map(&:url) + site.data.fetch("design").map { |e| e.fetch("url") }).sort
 abort "Missing or duplicate entry in search" unless index.map { |e| e.fetch("url") }.sort == paths.uniq && paths.uniq == paths
 abort "Empty search entry" if index.any? { |e| %w[title section text].any? { |key| e[key].to_s.empty? } }
 
@@ -47,14 +48,21 @@ def check_link(raw, from, origin, root, pages)
   end
 end
 
+cards = []
+artwork = items.to_h { |doc| [doc.url, doc.data["image"]] }
 urls = []
 pages.each do |path, page|
   abort "Expected one main heading at #{path}" unless page.css("main h1").size == 1
   abort "Invalid canonical URL at #{path}" unless page.at_css('link[rel="canonical"]')["href"] == origin + path
+  if path == "/404.html"
+    abort "404 must be excluded from indexing" unless page.at_css('meta[name="robots"][content="noindex"]')
+  else
+    cards << card_for(page, path, origin, artwork[path])
+  end
   ids = page.css("[id]").map { |node| node["id"] }
   abort "Duplicate ID at #{path}" unless ids == ids.uniq
   urls << path
-  page.css("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each { |h| urls << "#{path}##{h["id"]}" }
+  page.css("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id], section[id]").each { |h| urls << "#{path}##{h["id"]}" }
   page.css("[href], [src], [data-index]").each do |node|
     check_link(node["href"] || node["src"] || node["data-index"], path, origin, root, pages)
   end
@@ -114,5 +122,10 @@ end
 manifest = Pathname("scripts/urls.txt")
 previous = manifest.exist? ? manifest.readlines(chomp: true) : []
 (previous - urls).each { |url| check_link(url, "/", origin, root, pages) }
-manifest.write((previous | urls).sort.join("\n") + "\n")
+# New design headings come from another repository and ship in the generated inventory.
+root.join("design/urls.txt").write(urls.grep(%r{^/design/}).sort.join("\n") + "\n")
+native = urls.reject { |url| url.match?(%r{^/design/(specs|adr)/}) }
+manifest.write((previous | native).sort.join("\n") + "\n")
+abort "Duplicate share images" unless cards.map { |c| c[:path] }.uniq.size == cards.size
+render_cards(cards) if ARGV.include?("--cards")
 puts "Checked #{pages.size} pages, #{paths.size} search entries, 3 feeds, sitemap and #{verbs.size} monitor commands."

@@ -1,5 +1,6 @@
 ---
 title: Boot the monitor
+seo_description: Boot Mega-DOS on a disposable QEMU PC, reach the serial prompt, and write and inspect five bytes in a monitor buffer.
 description: Get to your first prompt in QEMU.
 group: Quick start
 order: 10

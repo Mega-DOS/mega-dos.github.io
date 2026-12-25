@@ -5,6 +5,7 @@ const input = dialog.querySelector('input');
 const statusLine = dialog.querySelector('[role=status]');
 const list = dialog.querySelector('ul');
 let pages;
+let loading;
 
 function showMatches() {
   if (!pages) return;
@@ -31,9 +32,7 @@ function showMatches() {
   }
 }
 
-async function openSearch() {
-  dialog.showModal();
-  input.select();
+async function loadIndex() {
   if (!pages) {
     statusLine.textContent = 'Loading search…';
     try {
@@ -48,14 +47,23 @@ async function openSearch() {
   showMatches();
 }
 
+function openSearch() {
+  dialog.showModal();
+  input.select();
+  loading = loadIndex();
+}
+
 if (dialog.showModal) {
   openerButton.hidden = false;
   openerButton.addEventListener('click', openSearch);
   input.addEventListener('input', showMatches);
-  input.addEventListener('keydown', event => {
+  input.addEventListener('keydown', async event => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      list.querySelector('a')?.click();
+      // Enter can arrive before a cold fetch of the design library finishes.
+      const query = input.value;
+      await loading;
+      if (dialog.open && input.value === query) list.querySelector('a')?.click();
     }
   });
   document.addEventListener('keydown', event => {

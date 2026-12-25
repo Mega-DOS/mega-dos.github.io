@@ -9,6 +9,7 @@ description: Boot the Mega-DOS monitor in QEMU, inspect its memory and try the S
     <h1>Documentation</h1>
     <a href="{{ '/feeds/#documentation' | relative_url }}">{% include icon.html name="feed" %} Subscribe</a>
   </div>
+  <p class="design-pointer">Looking for the <a href="/design/#specifications">specifications</a> or <a href="/design/#decisions">architecture decisions</a>?</p>
   {% assign pages = site.manual | sort: 'order' | group_by: 'group' %}
   {% for group in pages %}
     <section class="group">
@@ -20,6 +21,6 @@ description: Boot the Mega-DOS monitor in QEMU, inspect its memory and try the S
   {% endfor %}
   <section class="group prose">
     <h2>Project sources</h2>
-    <p>Trace the <a href="https://github.com/Mega-DOS/MD-Core/blob/main/CONTEXT-MAP.md">running code in MD-Core</a> or explore the <a href="https://github.com/Mega-DOS/MD-Design#draft-specifications">draft specifications in MD-Design</a>. The drafts also describe work planned for future stages.</p>
+    <p>Trace the <a href="https://github.com/Mega-DOS/MD-Core/blob/main/CONTEXT-MAP.md">running code in MD-Core</a> or visit the <a href="https://github.com/Mega-DOS/MD-Design">MD-Design repository</a> for the research behind the system.</p>
   </section>
 </div>
