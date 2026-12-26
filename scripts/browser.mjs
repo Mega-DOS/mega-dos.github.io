@@ -43,8 +43,13 @@ try {
           if (a.matches('a.topic') && r.right < a.parentElement.getBoundingClientRect().right - 1) {
             const text = document.createRange()
             text.selectNodeContents(a)
-            if (text.getBoundingClientRect().height > parseFloat(getComputedStyle(a).lineHeight))
-              problems.push('Wrapped topic ' + a.textContent.trim())
+            // A single glyph box can be taller than the line height on Linux.
+            const lines = new Set(
+              [...text.getClientRects()]
+                .filter((box) => box.width)
+                .map((box) => Math.round(box.top)),
+            )
+            if (lines.size > 1) problems.push('Wrapped topic ' + a.textContent.trim())
           }
           if (!a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)))
             problems.push(a.href)
