@@ -6,13 +6,14 @@ group: Reference
 order: 40
 icon: folder
 featured: true
-date: 2026-12-25
+date: 2026-12-26
 author: Mega-DOS contributors, co-authored with OpenAI Codex
 ---
 
 The [machine monitor](/docs/stage-0/#machine-monitor)
 accepts up to 79 printable ASCII characters per line. Case does not matter.
 Square brackets mark optional arguments. Omit the brackets when typing.
+For a line beginning with a colon, use the [host controls](/docs/host-controls/).
 
 Jump to [machine state](#machine-state), [memory](#memory),
 [transfers](#transfers), [programs](#programs) or [disk and tests](#disk-and-tests).
@@ -25,8 +26,11 @@ Jump to [machine state](#machine-state), [memory](#memory),
 
 ### STATUS
 
-`STATUS` reports memory, the scratch address range, interrupts and storage
-state on the [reference machine](/docs/stage-0/#reference-machine).
+`STATUS` reports the [guest’s](/docs/stage-0/#reference-machine) memory
+counts, interrupts, boot source, scratch range and free buffer space.
+It also shows the [PCIe window and optional graphics mode](/docs/stage-0/#where-the-devices-are),
+controller state and [DMA evidence](/docs/stage-0/#who-can-write-to-ram).
+Addresses and the ECAM byte count are hexadecimal.
 
 ### MAP
 
@@ -35,7 +39,7 @@ state on the [reference machine](/docs/stage-0/#reference-machine).
 ### REGS
 
 `REGS` displays the suspended program’s registers. When no program is suspended,
-it samples the [monitor](/docs/stage-0/#machine-monitor) instead.
+it samples the [monitor](/docs/stage-0/#machine-monitor) instead. Both views are read-only.
 
 ## Memory
 
@@ -71,6 +75,14 @@ An offset at or beyond the length returns `Outside buffer length`.
 `POKE address byte` writes one byte to the [monitor’s](/docs/stage-0/#machine-monitor)
 scratch page. Use hex for both arguments. Only the range printed by [STATUS](#status) is accepted.
 
+### PLACE
+
+`PLACE name [address]` copies a complete, nonempty buffer to
+[physical scratch](/docs/stage-0/#physical-scratch). The default address
+is the first byte of scratch. Use hex to choose another starting address.
+The whole result must fit. Success prints the inclusive range and leaves
+you at the prompt. A refused copy leaves scratch unchanged.
+
 ### DROP
 
 `DROP name` erases and releases a [buffer](/docs/stage-0/#monitor-buffer).
@@ -78,8 +90,9 @@ The monitor refuses to drop a buffer in use.
 
 ## Transfers
 
-Use the [host file commands](https://github.com/Mega-DOS/MD-Core/blob/main/monitor/README.md#transfer-host-files)
+Use the [host file commands](/docs/host-controls/)
 to drive these binary COM1 operations. The optional `FRAMES` selects numbered records.
+Use the host controls for exports so the terminal can handle binary data.
 
 ### LOAD
 
@@ -100,10 +113,15 @@ It refuses incomplete data.
 
 ### RUN
 
-`RUN name [- output [log]]` launches an [accepted program image](https://github.com/Mega-DOS/MD-Core/blob/main/monitor/docs/program.md#accepted-image)
-from a complete [buffer](/docs/stage-0/#monitor-buffer).
-The dash leaves input absent. Use separate empty buffers for output and diagnostics.
-A serial BREAK can suspend execution.
+`RUN name [input [output [log]]]` starts a [supervised program](/docs/stage-0/#programs-and-streams).
+The first buffer must hold a complete [accepted image](https://github.com/Mega-DOS/MD-Core/blob/main/monitor/docs/program.md#accepted-image).
+Use a complete input and separate empty destinations. Each name must
+be distinct. Omit trailing streams or use `-` to skip a position.
+Absent streams stay disconnected.
+
+A normal exit reports the exit status. Check [`BUFFERS`](#buffers)
+before reusing results. A [serial BREAK](/docs/stage-0/#break-and-suspension)
+can suspend execution. A suspended program prevents a second launch.
 
 ### CONT
 
@@ -115,12 +133,22 @@ can restore its state safely.
 `ABORT` terminates a suspended run and releases its private state.
 The [image buffer](/docs/stage-0/#monitor-buffer) survives.
 
+### GO
+
+**Only use this in a disposable Q35 guest.** `GO address`
+[gives up the machine](/docs/stage-0/#giving-up-the-machine) to code at
+a hexadecimal scratch address. The code runs with kernel privileges.
+Submitting the command ends the session even if the address is invalid.
+There is no confirmation or guaranteed return. For a worked example, see
+[Billy Gets the Computer](https://github.com/Mega-DOS/MD-Core/blob/main/monitor/docs/billy.md).
+
 ## Disk and tests
 
 ### READ
 
 `READ block` reads one 512-byte block from the [guest’s](/docs/stage-0/#reference-machine)
-matched boot disk. Use a decimal block number.
+matched boot disk. Use a decimal block number. An out-of-range block or a
+changed disk identity produces a refusal.
 
 ### TEST
 

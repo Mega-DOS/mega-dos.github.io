@@ -1,6 +1,7 @@
 // Inspect the public files without depending on Astro's internal data store.
 // Mega-DOS contributors and OpenAI Codex.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { load } from 'cheerio'
 import { SaxesParser } from 'saxes'
@@ -238,43 +239,165 @@ for (const [path, entries] of feeds) {
   }
 }
 
-// Monitor examples must agree with the actual dispatcher and link to the concepts.
-const reference = page('/docs/commands/')
-const verbs = reference('.prose h3')
-  .toArray()
-  .map((h) => {
-    assert(
-      reference(h).next().find('a[href^="/docs/stage-0/#"]').length,
-      'No concept for ' + reference(h).text(),
-    )
-    return reference(h).text()
-  })
-if (process.env.MD_CORE) {
-  const source = readFileSync(process.env.MD_CORE + '/monitor/monitor.c', 'utf8')
-  const extract = (regex) =>
-    sorted(new Set(Array.from(source.matchAll(regex), (match) => match[1])))
-  assert.deepEqual(sorted(verbs), extract(/equal\(op, "([A-Z]+)"\)/g), 'Command coverage')
-  assert.deepEqual(
-    sorted(
-      reference('tbody tr td:first-child')
+// Every command has a stable anchor, a signature and a path back to Learn.
+const signatures = new Map()
+function entries(url) {
+  const $ = page(url)
+  return $('.prose h3')
+    .toArray()
+    .map((h) => {
+      const name = $(h).text()
+      const intro = $(h).next()
+      assert.equal($(h).attr('id'), name.replace(/^:/, '').toLowerCase(), url + name)
+      assert(intro.find('a[href^="/docs/stage-0/#"]').length, 'No concept for ' + name)
+      assert.equal(intro.find('code').first().text().split(' ')[0], name, 'Signature for ' + name)
+      const forms = intro
+        .find('code')
         .toArray()
-        .map((td) => reference(td).text()),
-    ),
-    extract(/equal\(op, "TEST"\) && equal\(word\[1\], "([A-Z]+)"\)/g),
+        .map((c) => $(c).text())
+      signatures.set(
+        name,
+        forms.filter((form) => form.split(' ')[0] === name),
+      )
+      return name
+    })
+}
+const verbs = entries('/docs/commands/')
+const controls = entries('/docs/host-controls/')
+const reference = page('/docs/commands/')
+const tests = reference('tbody tr td:first-child')
+  .toArray()
+  .map((td) => reference(td).text())
+const core = process.env.MD_CORE
+const source = (file) => readFileSync(core + '/' + file, 'utf8')
+inventory.add('/docs/revision.txt')
+if (core) {
+  const head = execFileSync('git', ['-C', core, 'rev-parse', 'HEAD'], { encoding: 'utf8' })
+  assert.equal(read('/docs/revision.txt'), head, 'Rebuild with the selected MD-Core revision')
+  const dispatcher = source('monitor/monitor.c')
+  const extract = (text, regex) => sorted(new Set(Array.from(text.matchAll(regex), (m) => m[1])))
+  // PUT dispatches while splitting the line. Its bytes can include spaces.
+  assert.deepEqual(
+    sorted(verbs),
+    extract(dispatcher, /equal\((?:op|word\[0\]), "([A-Z]+)"\)/g),
+    'Command coverage',
+  )
+  assert.deepEqual(
+    sorted(tests),
+    extract(dispatcher, /equal\(op, "TEST"\) && equal\(word\[1\], "([A-Z]+)"\)/g),
     'TEST subcommands',
   )
+  const files = source('tools/artifacts.py').match(/if op not in \(([^)]+)\)/)?.[1]
+  assert(files, 'Host file dispatch changed')
+  assert.deepEqual(
+    sorted(controls),
+    sorted([
+      ...extract(files, /"(:[a-z]+)"/g),
+      ...extract(source('tools/q35.py'), /(?:line|command) == "(:[a-z]+)"/g),
+    ]),
+    'Host control coverage',
+  )
+  // Match signatures against HELP as well as checking the verbs. HELP
+  // groups binary transfers together and shows literal bytes for PUT.
+  for (const name of verbs) {
+    const forms = signatures.get(name)
+    if (['LOAD', 'SAVE', 'DUMP'].includes(name)) {
+      assert(dispatcher.includes('LOAD / SAVE / DUMP name [FRAMES]'))
+      assert.deepEqual(forms, [name + ' name [FRAMES]'])
+    } else if (name === 'PUT') {
+      assert(dispatcher.includes('PUT name 48 31 C0'))
+      assert.deepEqual(forms, ['PUT name hexbytes'])
+    } else if (name !== 'TEST') {
+      for (const signature of forms)
+        assert(dispatcher.includes(signature), 'HELP has no signature ' + signature)
+    }
+  }
 }
+// Check manual links to the checked-out implementation. Historical commits
+// and tracker discussions keep their own URLs and do not follow main.
+function checkSourceLinks(url, $) {
+  for (const href of values($, 'article a[href]')) {
+    const match =
+      /^https:\/\/github\.com\/Mega-DOS\/MD-Core(?:\/blob\/main\/([\w./-]+\.md))?(?:#([\w-]+))?$/.exec(
+        href,
+      )
+    if (!match) continue
+    const [, file = 'README.md', fragment] = match
+    assert(!file.split('/').includes('..'), href)
+    const markdown = source(file)
+    if (!fragment) continue
+    const titles = Array.from(markdown.matchAll(/^#{1,6} (.+)$/gm), ([, title]) =>
+      title
+        .toLowerCase()
+        .replace(/[^\w -]/g, '')
+        .replaceAll(' ', '-'),
+    )
+    assert(
+      titles.includes(fragment) || markdown.includes('<a name="' + fragment + '"></a>'),
+      url + ' links to missing ' + href,
+    )
+  }
+}
+
+// Square brackets in HELP introduce optional trailing arguments. PUT also
+// permits any number of space-separated groups of whole bytes.
+function checkExample(url, line) {
+  const [verb, ...args] = line.trim().split(/\s+/)
+  const message = url + ' invalid example ' + line
+  const forms = signatures.get(verb)
+  assert(forms, message)
+  if (!controls.includes(verb)) assert(/^[ -~]{1,79}$/.test(line), message)
+  if (verb === 'PUT') {
+    const bytes = args.slice(1)
+    assert(
+      bytes.length && (bytes.join(' ') === '-' || bytes.every((b) => /^(?:[\da-f]{2})+$/i.test(b))),
+      message,
+    )
+    return
+  }
+  assert(
+    forms.some((form) => {
+      const slots = form.split(' ').slice(1)
+      return (
+        args.length >= slots.filter((s) => !s.startsWith('[')).length && args.length <= slots.length
+      )
+    }),
+    message,
+  )
+  if (verb === 'TEST') assert(tests.includes(args[0]), message)
+}
+const targets = core && new Set(source('Makefile').match(/^[a-z][a-z-]*(?=:)/gm))
 for (const url of docs) {
   const $ = page(url)
+  if (core) checkSourceLinks(url, $)
   if ($('article .eyebrow').text() === 'Reference') continue
-  for (const code of $('.prose p code,.prose li code')) {
-    const verb = $(code).text()
-    if (verbs.includes(verb))
-      assert.equal($(code).parent().attr('href'), '/docs/commands/#' + verb.toLowerCase(), url)
+  if ($('article .eyebrow').text() !== 'Learn')
+    assert($('.prose a[href^="/docs/stage-0/#"]').length, url + ' needs a concept link')
+  for (const code of $('.prose :not(pre) > code')) {
+    const verb = $(code).text().split(' ')[0]
+    if (verbs.includes(verb) || controls.includes(verb)) {
+      const target = verb.startsWith(':') ? 'host-controls' : 'commands'
+      const anchor = verb.replace(/^:/, '').toLowerCase()
+      assert.equal(
+        $(code).parent().attr('href'),
+        '/docs/' + target + '/#' + anchor,
+        url + ' ' + verb,
+      )
+    }
   }
-  for (const el of $('pre code.language-text'))
-    for (const line of $(el).text().trim().split('\n'))
-      assert(verbs.includes(line.trim().split(/\s/)[0]), url + ' unknown command ' + line)
+  for (const el of $('.prose pre code')) {
+    const block = $(el).text().trim()
+    if ($(el).hasClass('language-sh')) {
+      // Syntax only. Never execute commands taken from a manual page.
+      execFileSync('sh', ['-n'], { input: block })
+      if (targets)
+        for (const [, name] of block.matchAll(/^make\s+([^\s]+)/gm))
+          assert(targets.has(name), url + ' unknown Make target ' + name)
+      continue
+    }
+    assert($(el).hasClass('language-text'), url + ' unclassified example')
+    for (const line of block.split('\n')) checkExample(url, line)
+  }
 }
 const manifest = 'scripts/urls.txt'
 const historical = readFileSync(manifest, 'utf8').trim().split('\n')
@@ -298,5 +421,7 @@ console.log(
     feeds.size +
     ' feeds, sitemap and ' +
     verbs.length +
-    ' monitor commands.',
+    ' monitor commands, ' +
+    controls.length +
+    ' host controls.',
 )

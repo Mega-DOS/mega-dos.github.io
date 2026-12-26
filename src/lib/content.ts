@@ -5,7 +5,7 @@ import { groupPosts } from './archives'
 export const siteName = 'Mega-DOS'
 export const siteTagline = 'An open-source OS for 64-bit ARM and Intel UEFI systems'
 export const siteDescription =
-  'Mega-DOS is an open-source OS targeting ARM64 (AArch64) and Intel x86-64 systems with UEFI. Our goal is to rebuild the whole OS from source in 128 MiB of RAM.'
+  'Boot the Mega-DOS monitor on x86-64 Q35 or check ARM64 startup in QEMU. Follow the open-source OS toward self-hosting in 128 MiB of RAM.'
 export const siteAuthor = 'Mega-DOS contributors'
 export function iso(date: Date | string) {
   return new Date(date).toISOString().replace('.000Z', '+00:00')

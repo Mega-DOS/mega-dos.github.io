@@ -45,12 +45,14 @@ research and other files open on GitHub at the same revision. Preserve
 existing heading IDs when revising a document. The deployed [design URL list](https://mega-dos.dev/design/urls.txt)
 includes its headings and is generated on each build.
 
-The workflow checks MD-Design’s `main` hourly at minute 23 UTC and skips
-unchanged revisions. Pushes to the website’s `main` and manual runs of
+At minute 23 of each hour, the workflow reads `main` in MD-Design and
+MD-Core. It skips the build if both revisions match the deployed site.
+Pushes to the website’s `main` and manual runs of
 [Build and publish website](https://github.com/Mega-DOS/mega-dos.github.io/actions/workflows/site.yml)
-on that branch rebuild immediately. Check [the published revision](https://mega-dos.dev/design/revision.txt)
-or the source link on a document. Keep the Pages publishing source set
-to GitHub Actions so the importer and image renderer can run.
+on that branch rebuild immediately. Each build uses the exact commits
+selected at the start. Check [the published design](https://mega-dos.dev/design/revision.txt)
+and [the implementation checked against the manual](https://mega-dos.dev/docs/revision.txt).
+Keep the Pages publishing source set to GitHub Actions so the importer and image renderer can run.
 
 GitHub Pages serves `mega-dos.dev` through the repository’s custom domain
 setting. The [Astro site URL](astro.config.mjs) supplies the canonical
@@ -181,9 +183,12 @@ then opens the built site in headless Chromium.
 Commit the updated [URL list](scripts/urls.txt) with new website pages
 and headings. Imported documents have their own generated list.
 Keep old heading IDs reachable with an HTML alias such as `<a id="old-id"></a>`.
-Leave a forwarding page at any retired address. CI also checks monitor verbs
-and test names against the MD-Core revision pinned in the workflow. To check
-a local checkout, run `MD_CORE=/path/to/MD-Core pnpm test`.
+Leave a forwarding page at any retired address. CI compares the command and host
+references with MD-Core’s dispatchers, help text and test names. It also
+checks links into MD-Core, shell syntax, Make targets and monitor examples. To include the
+source checks locally, run `MD_CORE=/path/to/MD-Core pnpm test`. Otherwise
+the local manual revision reads `unchecked`. Replay changed examples in
+a disposable guest before publishing. The site build never runs the examples.
 
 Preview narrow and wide screens. Try the search button or press `/`.
 Search loads `/search.json` on demand. Every article is reachable with
@@ -212,6 +217,10 @@ own licenses and attribution notices.
   OpenAI image generation and encoded as WebP. The [monitor screenshot](public/assets/blog/dos-mode/exam.png)
   is guest output from [MD-Core](https://github.com/Mega-DOS/MD-Core/tree/4ae102f3ac9f2381da4f5d666606a1975fb0475f)
   by Mega-DOS contributors, under the [MIT License](https://github.com/Mega-DOS/MD-Core/blob/main/LICENSE).
+- The [reference](public/assets/manual/ovmf/reference.png) and
+  [UTM](public/assets/manual/ovmf/utm.png) screens are QMP captures from
+  [MD-Core on Q35](https://github.com/Mega-DOS/MD-Core/tree/f9b1cba5dadfb940a2746b9db963f6b3e91937ac)
+  by Mega-DOS contributors and OpenAI Codex, under the [MIT License](https://github.com/Mega-DOS/MD-Core/blob/main/LICENSE).
 - Self-hosted Latin WOFF2 files from Fontsource 6.0.0 include
   [Space Grotesk](public/assets/fonts/space-grotesk-license.txt) and
   [IBM Plex Mono](public/assets/fonts/ibm-plex-mono-license.txt), both under SIL OFL 1.1.

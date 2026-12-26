@@ -6,12 +6,15 @@ group: Quick start
 order: 10
 icon: monitor
 featured: true
-date: 2026-12-25
+date: 2026-12-26
 author: Mega-DOS contributors, co-authored with OpenAI Codex
 ---
 
 Boot a disposable virtual PC and get a reply from Mega-DOS over its serial port.
 **Use QEMU only. Keep this development image off physical hardware.**
+
+For the [guest screen](/docs/display/) or the [Arm checkpoint](/docs/arm-checkpoint/),
+use the corresponding quick start.
 
 ## Prepare the host
 
@@ -22,25 +25,34 @@ git clone https://github.com/Mega-DOS/MD-Core.git
 cd MD-Core
 ```
 
-Follow [MD-Core’s host setup](https://github.com/Mega-DOS/MD-Core#run-the-monitor)
-for the compiler, linker, QEMU and the two pinned OVMF firmware files.
-Place the firmware files in `.build/firmware/` as described there.
+For Q35, follow [MD-Core’s host setup](https://github.com/Mega-DOS/MD-Core#run-the-monitor)
+for the compiler, linker and emulator. Put the reference OVMF code and
+variables in `.build/firmware/` or supply a matched pair as shown below.
 
 ## Start the guest
 
-From the root of MD-Core, run the following command.
+With the reference pair in place, run this command from MD-Core.
 
 ```sh
 make run
 ```
 
-The startup check deliberately triggers VT-d permission errors. Wait for
+To use the pair bundled with UTM 5.0.9 on macOS instead, run this
+from the same directory.
+
+```sh
+fw=/Applications/UTM.app/Contents/Resources/qemu
+make run Q35_ARGS="--code $fw/edk2-x86_64-code.fd --vars $fw/edk2-i386-vars.fd"
+```
+
+The [startup check](/docs/stage-0/#who-can-write-to-ram) deliberately triggers
+VT-d permission errors. Wait for
 `MEGA-DOS MACHINE MONITOR` and a star (`*`). If the machine stops before the
-star, compare your setup with the [boot checks](https://github.com/Mega-DOS/MD-Core/blob/main/tools/docs/README.md).
+star, compare your setup with the [boot checks](/docs/compare-ovmf/#if-the-guest-resets).
 
 ## Check the prompt
 
-Enter each line separately. Omit the star.
+Enter each line separately at the [monitor prompt](/docs/stage-0/#machine-monitor). Omit the star.
 
 ```text
 HELP
@@ -48,12 +60,13 @@ TEST FAIL
 HELP
 ```
 
-You should get a [command list](/docs/commands/),
-`FAIL  expected test failure`, then the list again.
+You should get a [command list](/docs/commands/#help),
+[`FAIL  expected test failure`](/docs/commands/#test), then the list again.
 
 ## Read five bytes back
 
-Create a buffer and put the five ASCII letters of `HELLO` in it.
+Use [`CREATE`](/docs/commands/#create) and [`PUT`](/docs/commands/#put)
+to put five letters in a [monitor buffer](/docs/stage-0/#monitor-buffer).
 
 ```text
 CREATE NOTE 4K
@@ -65,9 +78,10 @@ PEEK NOTE 5
 DROP NOTE
 ```
 
-Look for `HELLO` on the right and a length of 5 beside `NOTE`. The
+Look for `HELLO` on the right of the [hex dump](/docs/commands/#exam)
+and a length of 5 beside `NOTE` in the [inventory](/docs/commands/#buffers). The
 [last byte](/docs/commands/#peek) is `4F` at offset 4.
 The next read reports `Outside buffer length`. The final command releases
-the [buffer](/docs/stage-0/#monitor-buffer).
+the [buffer](/docs/commands/#drop).
 
-Type `:quit` to close QEMU. The next boot starts fresh.
+Type [`:quit`](/docs/host-controls/#quit) to close QEMU. The next boot starts fresh.

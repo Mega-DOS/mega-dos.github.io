@@ -24,7 +24,16 @@ try {
     '/blog/topics/stage-0/',
     '/blog/tags/',
     '/feeds/',
+    '/docs/',
+    '/docs/quick-start/',
+    '/docs/display/',
+    '/docs/arm-checkpoint/',
+    '/docs/stage-0/',
+    '/docs/inspect-the-boot-image/',
+    '/docs/compare-ovmf/',
+    '/docs/copy-and-count/',
     '/docs/commands/',
+    '/docs/host-controls/',
     '/design/',
     '/design/specs/01/',
   ]) {
@@ -74,6 +83,16 @@ try {
     javaScriptEnabled: false,
     viewport: { width: 390, height: 844 },
   })
+  await plain.goto('/docs/compare-ovmf/')
+  const sizes = await plain
+    .locator('.prose img')
+    .evaluateAll((images) => images.map((img) => [img.naturalWidth, img.naturalHeight]))
+  assert.deepEqual(sizes, [
+    [1280, 800],
+    [800, 600],
+  ])
+  await plain.locator('a[href="/docs/commands/#status"]').first().click()
+  await plain.waitForURL('**/docs/commands/#status')
   await plain.goto('/blog/')
   await plain.locator('a.topic[href="/blog/topics/the-meta/"]').first().click()
   await plain.waitForURL('**/blog/topics/the-meta/')

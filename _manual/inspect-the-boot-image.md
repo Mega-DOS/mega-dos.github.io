@@ -6,7 +6,7 @@ group: Guides
 order: 30
 icon: disk
 featured: true
-date: 2026-12-25
+date: 2026-12-26
 author: Mega-DOS contributors, co-authored with OpenAI Codex
 ---
 
@@ -49,6 +49,6 @@ EXAM CUT FF0
 EXAM CUT 1000
 ```
 
-The first read returns sixteen bytes, from `F0` through `FF`.
+[The first read](/docs/commands/#exam) returns sixteen bytes, from `F0` through `FF`.
 The second reports `Outside buffer length`. Only 4,096 bytes arrived,
-so offset `1000` hex is already past the last byte. Type `:quit` to exit.
+so offset `1000` hex is already past the last byte. Type [`:quit`](/docs/host-controls/#quit) to exit.
