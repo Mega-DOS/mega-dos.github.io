@@ -1,5 +1,5 @@
-// Both formats share one ordered list. Keep the Atom IDs from Jekyll even though
-// canonical article links and RSS permalinks end with a slash.
+// Both formats share one ordered list. Atom entry IDs omit the trailing slash
+// that appears in article links and RSS GUIDs.
 export function xml(text: string) {
   return text
     .replaceAll('&', '&amp;')
