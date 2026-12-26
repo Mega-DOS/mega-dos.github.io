@@ -13,10 +13,11 @@ module MegaDOS
       kind = case page["layout"]
              when "post" then "BlogPosting"
              when "manual", "design" then "TechArticle"
+             when "tag" then "CollectionPage"
              else
                case path
                when "/" then "WebSite"
-               when "/docs/", "/blog/", "/design/" then "CollectionPage"
+               when "/docs/", "/blog/", "/blog/tags/", "/design/" then "CollectionPage"
                else "WebPage"
                end
              end
@@ -26,12 +27,15 @@ module MegaDOS
       description = Nokogiri::HTML5.fragment(description.to_s).text.gsub(/\s+/, " ").strip
       description = description[0, 176].sub(/\s+\S*\z/, "") + "…" if description.size > 180
       label = case page["layout"]
-              when "post" then "Development blog"
+              when "post" then page["topic"] || "Development blog"
+              when "tag" then "Blog tags"
               when "design" then "#{page['kind']} #{page['number']}"
               when "manual" then "Manual / #{page['group']}"
               else "Mega-DOS"
               end
-      key = Digest::SHA256.hexdigest([path, name, label, page["image"]].join("|"))[0, 16]
+      parts = [path, name, label, page["image"]]
+      parts << page["hero_alt"] if page["hero_alt"]
+      key = Digest::SHA256.hexdigest(parts.join("|"))[0, 16]
       image = "#{origin}/assets/cards/#{key}.png"
       article = %w[BlogPosting TechArticle].include?(kind)
       published = page["date"] if kind == "BlogPosting"
@@ -51,10 +55,11 @@ module MegaDOS
         schema["dateModified"] = date_to_xmlschema(modified) if modified
         schema["isBasedOn"] = page["source_url"] if page["source_url"]
       end
+      schema["keywords"] = page["tags"] if kind == "BlogPosting" && !Array(page["tags"]).empty?
       schema["license"] = "https://creativecommons.org/licenses/by/4.0/" if page["source_url"]
       {
         "title" => title, "description" => description, "image" => image,
-        "alt" => "#{name} — Mega-DOS computer at sunset", "label" => label,
+        "alt" => "#{name} — #{page['hero_alt'] || 'Mega-DOS computer at sunset'}", "label" => label,
         "type" => article ? "article" : "website",
         "published" => schema["datePublished"], "modified" => schema["dateModified"],
         "schema" => JSON.generate(schema).gsub("<", "\\u003c")

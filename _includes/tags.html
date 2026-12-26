@@ -1,0 +1,7 @@
+{% if include.tags.size > 0 %}
+  <ul class="tags" aria-label="Tags">
+    {% for tag in include.tags %}
+      <li><a rel="tag" href="{{ site.data.tag_urls[tag] | relative_url }}"{% if tag == page.tag %} aria-current="page"{% endif %}><span aria-hidden="true">#</span>{{ tag | escape }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}

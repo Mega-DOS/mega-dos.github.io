@@ -24,7 +24,7 @@ def card_for(page, path, origin, artwork)
     path: "_site/assets/cards/#{File.basename(image)}",
     title: home ? "An open-source operating system for x86-64" : name.sub(/\A(?:Spec|ADR) \d+ · /, ""),
     label: home ? "Stage 0 / In development" : tags.fetch("article:section", "Project"),
-    home: home, artwork: artwork
+    home: home, artwork: artwork, hero: !page.at_css(".post-hero").nil?
   }
 end
 

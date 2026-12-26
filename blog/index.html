@@ -7,7 +7,10 @@ description: Follow the design, experiments and first boots of Mega-DOS.
 <div class="wrap reading archive">
   <div class="section-title">
     <h1>Development blog</h1>
-    <a href="{{ '/feeds/' | relative_url }}">{% include icon.html name="feed" %} Subscribe</a>
+    <nav class="archive-links" aria-label="Blog">
+      {% if site.tags.size > 0 %}<a href="{{ '/blog/tags/' | relative_url }}">Browse tags</a>{% endif %}
+      <a href="{{ '/feeds/' | relative_url }}">{% include icon.html name="feed" %} Subscribe</a>
+    </nav>
   </div>
   {% for post in site.posts %}
     {% include post-row.html %}

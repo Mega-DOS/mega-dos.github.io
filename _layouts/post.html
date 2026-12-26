@@ -7,7 +7,11 @@ layout: default
     <div class="meta">{% include date.html date=page.date %}{% if page.topic %}<span>{{ page.topic | escape }}</span>{% endif %}</div>
     <h1>{{ page.title | escape }}</h1>
     <p class="byline">{{ page.author | escape }}</p>
+    {% include tags.html tags=page.tags %}
   </header>
+  {% if page.hero_alt %}
+    <img class="post-hero" src="{{ page.image | relative_url }}" alt="{{ page.hero_alt | escape }}" fetchpriority="high">
+  {% endif %}
   <div class="prose">{{ content }}</div>
   <nav class="pager" aria-label="More posts">
     {% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><small>← Older post</small>{{ page.previous.title | escape }}</a>{% endif %}

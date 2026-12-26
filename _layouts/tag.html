@@ -1,0 +1,13 @@
+---
+layout: default
+---
+<div class="wrap reading archive">
+  <a class="back" href="{{ '/blog/tags/' | relative_url }}">← All tags</a>
+  <div class="section-title">
+    <h1>{{ page.title | escape }}</h1>
+    <a href="{{ '/blog/' | relative_url }}">All posts {% include icon.html name="arrow" %}</a>
+  </div>
+  {% for post in site.tags[page.tag] %}
+    {% include post-row.html %}
+  {% endfor %}
+</div>

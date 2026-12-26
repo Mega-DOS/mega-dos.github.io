@@ -35,6 +35,33 @@ paths = (items.map(&:url) + site.data.fetch("design").map { |e| e.fetch("url") }
 abort "Missing or duplicate entry in search" unless index.map { |e| e.fetch("url") }.sort == paths.uniq && paths.uniq == paths
 abort "Empty search entry" if index.any? { |e| %w[title section text].any? { |key| e[key].to_s.empty? } }
 
+# Readers can reach each archive from the directory and from every member post.
+routes = site.data.fetch("tag_urls")
+directory = pages.fetch("/blog/tags/").css(".tag-index a").map { |a| a["href"] }
+abort "Blog tag directory mismatch" unless directory == routes.values
+site.tags.each do |tag, members|
+  archive = pages.fetch(routes.fetch(tag))
+  actual = archive.css(".post-row h2 a").map { |a| a["href"] }
+  abort "Wrong posts or order for #{tag}" unless actual == members.map(&:url)
+end
+search_tags = index.to_h { |entry| [entry["url"], entry.fetch("tags", [])] }
+posts.each do |post|
+  page = pages.fetch(post.url)
+  tags = post.data.fetch("tags", [])
+  links = page.css('a[rel="tag"]').map { |a| a["href"] }
+  metadata = page.css('meta[property="article:tag"]').map { |node| node["content"] }
+  schema = JSON.parse(page.at_css('script[type="application/ld+json"]').text)
+  abort "Wrong tag links on #{post.url}" unless links == tags.map { |tag| routes.fetch(tag) }
+  unless [search_tags[post.url], metadata, schema.fetch("keywords", [])].all? { |list| list == tags }
+    abort "Wrong tags in search or metadata for #{post.url}"
+  end
+  next unless post.data.key?("hero_alt")
+  hero = page.at_css("img.post-hero")
+  unless hero && !hero["alt"].strip.empty? && hero["src"] == post.data["image"]
+    abort "A blog hero needs image and hero_alt in #{post.path}"
+  end
+end
+
 # Resolve links from the page that owns them, including canonical feed URLs.
 def check_link(raw, from, origin, root, pages)
   uri = URI.join(origin + from, raw)
@@ -87,6 +114,14 @@ abort "Unexpected sitemap entries" unless sitemap.sort == (pages.keys - ["/404.h
           end
   expected = docs.sort_by(&:date).reverse.first(10)
   abort "Wrong entries in #{path}" unless links.sort == expected.map { |doc| origin + doc.url }.sort
+  if docs == posts
+    feed.css("entry, item").each do |entry|
+      link = entry.at_css("link")
+      url = (link["href"] || link.text).delete_prefix(origin)
+      categories = entry.css("category").map { |node| node["term"] || node.text }
+      abort "Missing tags in #{path} for #{url}" unless (search_tags.fetch(url) - categories).empty?
+    end
+  end
   urls << path
 end
 

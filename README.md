@@ -65,6 +65,7 @@ with the contributors to the post.
 title: "A second look at the boot image"
 description: "What changed when we rebuilt the monitor?"
 topic: Stage 0
+tags: [Boot process, Monitor]
 author: Mega-DOS contributors, co-authored with OpenAI Codex
 ---
 
@@ -75,9 +76,24 @@ Start with the first paragraph. The layout supplies the title.
 Link to the [manual](/docs/) or the relevant design issue.
 ```
 
-The topic is optional. Without a description the post list uses the first
-paragraph. Put media under `assets/blog/my-post/` with attribution and useful
-alt text. Set `image: /assets/blog/my-post/example.png` for the share preview.
+Use `topic` for one broad category beside the date. Add `tags` as a YAML
+list for subjects that cross topics. Both are optional. Reuse the spelling
+in the [tag directory](https://mega-dos.github.io/blog/tags/). Each tag gets a newest-first archive,
+such as `/blog/tags/boot-process/`. Search for a tag by name or type
+`#Monitor`. Tags appear in both feeds and the page metadata. The build
+rejects distinct names that would produce the same URL.
+
+Without a description the post list uses the first paragraph. Put media
+under `assets/blog/my-post/` with attribution and useful alt text.
+Set `image` for a share preview and feed thumbnail. Add `hero_alt` to
+show the illustration above the article and fill the share card with it.
+Use a wide image with the subject toward the right so the title stays legible.
+
+```yaml
+image: /assets/blog/my-post/living-room.webp
+hero_alt: A home PC connected to a wall of mainframe tape drives at sunset.
+```
+
 Move large media to object storage if it begins to dominate the repository.
 
 To publish a draft, move it to `_posts/` with the date prefix. Check the
@@ -171,6 +187,8 @@ own licenses and attribution notices.
   to the extent rights exist. Credit Mega-DOS contributors and indicate
   changes when sharing adaptations.
 - Mega-DOS contributors and OpenAI Codex created the pixel lettering and icons.
+  The [living room illustration](assets/blog/but-why-tho/living-room.webp)
+  for “But why tho” was generated with OpenAI image generation and encoded as WebP.
   The [workstation illustration](assets/workstation.webp) was generated with
   OpenAI image generation and encoded as WebP. The [monitor screenshot](assets/blog/dos-mode/exam.png)
   is guest output from [MD-Core](https://github.com/Mega-DOS/MD-Core/tree/4ae102f3ac9f2381da4f5d666606a1975fb0475f)

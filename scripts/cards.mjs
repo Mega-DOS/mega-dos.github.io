@@ -18,9 +18,10 @@ try {
     await background.decode();
   });
   for (const card of cards) {
-    await page.evaluate(async ({ title, label, home, artwork }) => {
+    await page.evaluate(async ({ title, label, home, artwork, hero }) => {
       document.body.classList.toggle('front', home);
-      document.body.classList.toggle('illustrated', Boolean(artwork));
+      document.body.classList.toggle('illustrated', Boolean(artwork) && !hero);
+      document.body.classList.toggle('cover', hero);
       document.querySelector('figure').hidden = !artwork;
       if (artwork) {
         const image = document.querySelector('figure img');

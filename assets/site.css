@@ -139,7 +139,7 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .meta span { display: flex; align-items: center; gap: 1em; color: var(--pink) }
 .meta span::before { content: ""; width: 4px; height: 4px; background: #71638d }
 .post-row :is(h2, h3) { font-size: clamp(1.35rem, 1.9vw, 1.7rem); margin: .6rem 0; line-height: 1.24 }
-.post-row a::after { content: ""; position: absolute; inset: 0 }
+.post-row :is(h2, h3) a::after { content: ""; position: absolute; inset: 0 }
 .post-row p, .doc-row p { color: var(--muted); line-height: 1.5 }
 .post-row p { font-size: 1.07rem; max-width: 58ch }
 .doc-row { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--border) }
@@ -151,6 +151,25 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .group h2 { color: var(--pink); text-align: left }
 .archive .post-row :is(h2, h3) { font-size: clamp(1.5rem, 3vw, 2rem) }
 .archive .section-title { padding-bottom: 2rem }
+.archive-links { display: flex; gap: 1.4rem; flex-wrap: wrap }
+.archive > .back + .section-title { margin-top: 1.5rem; overflow-wrap: anywhere }
+.tags, .tag-index { list-style: none; padding: 0 }
+.tags { display: flex; gap: .3rem 1.1rem; flex-wrap: wrap; margin-top: .8rem }
+.tags li { min-width: 0 }
+/* Each tag must sit above the stretched link on its post title. */
+.tags a {
+  position: relative; display: inline-block; padding-block: .35rem; overflow-wrap: anywhere;
+  color: var(--cyan); font: .86rem/1.4 var(--mono);
+}
+.tags a span { color: var(--pink); margin-right: .15em }
+.tags a[aria-current], .tags a:hover { text-decoration: underline; text-underline-offset: .25em }
+.tag-index a {
+  display: flex; gap: 1rem; align-items: center; border-bottom: 1px solid var(--border);
+  padding-block: 1.35rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere;
+}
+.tag-index span::before { content: "#"; color: var(--pink); margin-right: .35em }
+.tag-index small { margin-left: auto; white-space: nowrap; color: var(--muted); font: .9rem var(--mono) }
+.tag-index .icon { color: var(--cyan); width: 1rem }
 
 /* Long-form reading */
 .reading, .manual { padding-block: clamp(2.5rem, 6vw, 5rem) 6rem }
@@ -158,6 +177,11 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .reading header { margin-top: 2.8rem }
 .reading h1, .manual h1 { margin: .6rem 0 1.2rem }
 .byline { color: var(--muted); font: .89rem/1.7 var(--mono) }
+.post-hero {
+  width: min(116%, 92vw); max-width: none; margin: 1.6rem 0 2rem;
+  position: relative; left: 50%; transform: translateX(-50%); border-radius: 6px;
+  aspect-ratio: auto 2 / 1;
+}
 .prose { font: 1.14rem/1.75 system-ui, sans-serif; overflow-wrap: anywhere; color: #dad8e9 }
 .prose > * { margin-block: 1.3em }
 .prose > :first-child { margin-top: 0 }
