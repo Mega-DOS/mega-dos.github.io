@@ -102,6 +102,11 @@ To publish a draft, move it to `_posts/` with the date prefix. Check the
 homepage, archive and post. The homepage shows the latest three entries.
 The [Atom feed](https://mega-dos.github.io/feed.xml) carries full posts.
 [RSS](https://mega-dos.github.io/rss.xml) carries summaries.
+Every topic and tag automatically gets the same two formats. Append
+`feed.xml` or `rss.xml` to an archive URL, such as
+[`/blog/topics/stage-0/feed.xml`](https://mega-dos.github.io/blog/topics/stage-0/feed.xml).
+Each feed includes the ten newest matching posts. The archive and
+[feed directory](https://mega-dos.github.io/feeds/) link to both formats.
 
 ## Add a manual page
 

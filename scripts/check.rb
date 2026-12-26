@@ -37,6 +37,7 @@ abort "Empty search entry" if index.any? { |e| %w[title section text].any? { |ke
 
 # Readers can reach each archive from the directory and from every member post.
 archives = site.data.fetch("blog_archives")
+feeds = {"/feed.xml" => posts, "/docs/feed.xml" => manual, "/rss.xml" => posts}
 topics = posts.select { |post| post.data["topic"] }.group_by { |post| post.data["topic"] }
 {"tags" => site.tags, "topics" => topics}.each do |kind, groups|
   path = "/blog/#{kind}/"
@@ -49,6 +50,7 @@ topics = posts.select { |post| post.data["topic"] }.group_by { |post| post.data[
     url = routes.fetch(name).fetch("url")
     actual = pages.fetch(url).css(".post-row h2 a").map { |a| a["href"] }
     abort "Wrong posts or order for #{url}" unless actual == groups.fetch(name).map(&:url)
+    %w[feed.xml rss.xml].each { |file| feeds[url + file] = groups.fetch(name) }
     [name, url, count == 1 ? "1 post" : "#{count} posts"]
   end
   abort "Blog directory mismatch at #{path}" unless directory == expected
@@ -123,27 +125,53 @@ end
 
 sitemap = xml(root.join("sitemap.xml")).css("loc").map(&:text)
 abort "Unexpected sitemap entries" unless sitemap.sort == (pages.keys - ["/404.html"]).map { |path| origin + path }.sort
-{"/feed.xml" => posts, "/docs/feed.xml" => manual, "/rss.xml" => posts}.each do |path, docs|
+directory_links = pages.fetch("/feeds/").css("main .feed-links a").map { |a| a["href"] }
+abort "Feed directory mismatch" unless directory_links.sort == feeds.keys.sort
+limit = site.config.fetch("feed").fetch("posts_limit", 10)
+feeds.each do |path, docs|
   feed = xml(root.join(path.delete_prefix("/")))
-  abort "Incorrect self link in #{path}" unless feed.at_css('link[rel="self"]')["href"] == origin + path
-  links = if path == "/rss.xml"
-            feed.css("item > link").map(&:text)
-          else
-            feed.css("entry").map do |entry|
-              abort "Missing full text in #{path}" if entry.at_css("content").text.strip.empty?
-              entry.at_css("link")["href"]
-            end
-          end
-  expected = docs.sort_by(&:date).reverse.first(10)
-  abort "Wrong entries in #{path}" unless links.sort == expected.map { |doc| origin + doc.url }.sort
-  if docs == posts
-    feed.css("entry, item").each do |entry|
-      link = entry.at_css("link")
-      url = (link["href"] || link.text).delete_prefix(origin)
-      categories = entry.css("category").map { |node| node["term"] || node.text }
-      abort "Missing tags in #{path} for #{url}" unless (search_by_url.fetch(url).fetch("tags", []) - categories).empty?
+  rss = path.end_with?("/rss.xml")
+  type = rss ? "application/rss+xml" : "application/atom+xml"
+  self_link = feed.at_css('link[rel="self"]')
+  abort "Incorrect self link in #{path}" unless self_link["href"] == origin + path && self_link["type"] == type
+  scoped = path.start_with?("/blog/")
+  if scoped
+    archive = File.dirname(path) + "/"
+    page = pages.fetch(archive)
+    link = page.at_css("head link[rel='alternate'][type='#{type}']")
+    unless link["href"] == origin + path && page.at_css(".feed-links a[href='#{path}']")
+      abort "Missing subscription link to #{path}"
     end
+    home = rss ? feed.at_css("channel > link:not([rel])").text : feed.at_css("feed > link[rel='alternate']")["href"]
+    abort "Wrong archive in #{path}" unless home == origin + archive
+    title = feed.at_css("channel > title, feed > title").text
+    abort "Wrong title in #{path}" unless title.include?(page.at_css("h1").text)
   end
+
+  entries = feed.css(rss ? "item" : "entry")
+  expected = (scoped ? docs : docs.sort_by(&:date).reverse).first(limit)
+  links = entries.map.with_index do |entry, i|
+    url = rss ? entry.at_css("link").text : entry.at_css("link")["href"]
+    if rss
+      abort "Missing summary in #{path}" if entry.at_css("description").text.strip.empty?
+      abort "Wrong GUID in #{path}" unless entry.at_css("guid").text == url
+    else
+      body = entry.at_css('content[type="html"]').text.strip
+      abort "Missing full text in #{path}" if body.empty?
+      if scoped
+        post = expected.fetch(i)
+        abort "Wrong Atom ID for #{url}" unless entry.at_css("id").text == origin + post.id
+        abort "Wrong Atom content for #{url}" unless body == post.content.strip
+      end
+    end
+    tags = search_by_url.fetch(url.delete_prefix(origin)).fetch("tags", [])
+    categories = entry.css("category").map { |node| node["term"] || node.text }
+    abort "Missing tags in #{path} for #{url}" unless (tags - categories).empty?
+    url
+  end
+  targets = expected.map { |doc| origin + doc.url }
+  abort "Wrong entries in #{path}" unless links.sort == targets.sort
+  abort "Wrong post order in #{path}" if scoped && links != targets
   urls << path
 end
 
@@ -185,4 +213,4 @@ native = urls.reject { |url| url.match?(%r{^/design/(specs|adr)/}) }
 manifest.write((previous | native).sort.join("\n") + "\n")
 abort "Duplicate share images" unless cards.map { |c| c[:path] }.uniq.size == cards.size
 render_cards(cards) if ARGV.include?("--cards")
-puts "Checked #{pages.size} pages, #{paths.size} search entries, 3 feeds, sitemap and #{verbs.size} monitor commands."
+puts "Checked #{pages.size} pages, #{paths.size} search entries, #{feeds.size} feeds, sitemap and #{verbs.size} monitor commands."

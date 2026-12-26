@@ -1,0 +1,25 @@
+---
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{{ page.title | xml_escape }}</title>
+    <link>{{ page.archive_url | absolute_url | xml_escape }}</link>
+    <atom:link href="{{ page.url | absolute_url | xml_escape }}" rel="self" type="application/rss+xml"/>
+    <description>{{ page.description | default: site.description | xml_escape }}</description>
+    <language>{{ site.lang }}</language>
+    {% assign entries = page.posts | default: site.posts %}
+    {% assign limit = site.feed.posts_limit | default: 10 %}
+    {% for post in entries limit:limit %}
+    <item>
+      <title>{{ post.title | xml_escape }}</title>
+      <link>{{ post.url | absolute_url | xml_escape }}</link>
+      <guid>{{ post.url | absolute_url | xml_escape }}</guid>
+      <dc:creator>{{ post.author | xml_escape }}</dc:creator>
+      {% for tag in post.tags %}<category>{{ tag | xml_escape }}</category>{% endfor %}
+      <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
+      <description>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | xml_escape }}</description>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>

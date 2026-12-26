@@ -6,6 +6,10 @@
   {% include metadata.html %}
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/mega-dos-mark.svg' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  {% if page.layout == 'blog-archive' %}
+  <link rel="alternate" type="application/atom+xml" title="Mega-DOS · {{ page.title | escape }}" href="{{ page.url | append: 'feed.xml' | absolute_url }}">
+  <link rel="alternate" type="application/rss+xml" title="Mega-DOS · {{ page.title | escape }} (RSS)" href="{{ page.url | append: 'rss.xml' | absolute_url }}">
+  {% endif %}
   <link rel="alternate" type="application/atom+xml" title="Mega-DOS blog" href="{{ '/feed.xml' | absolute_url }}">
   <link rel="alternate" type="application/rss+xml" title="Mega-DOS blog (RSS)" href="{{ '/rss.xml' | absolute_url }}">
   <link rel="alternate" type="application/atom+xml" title="Mega-DOS documentation" href="{{ '/docs/feed.xml' | absolute_url }}">

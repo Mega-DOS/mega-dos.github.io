@@ -1,20 +1,31 @@
 ---
 layout: default
 title: Feeds
-description: Subscribe to the Mega-DOS blog and documentation in your feed reader.
+description: Subscribe to the Mega-DOS blog, a single topic or tag, or the manual. Get full posts in Atom and summaries in RSS.
 ---
-<div class="wrap reading prose">
+<div class="wrap reading prose feed-directory">
   <h1>Feeds</h1>
-  <p>Copy a feed address into your reader to follow the project.</p>
-  <h2 id="blog">Development blog</h2>
-  <p>Full posts in Atom or short summaries in RSS.</p>
-  <ul class="feed-list">
-    <li>Atom <a href="{{ '/feed.xml' | relative_url }}">{{ '/feed.xml' | absolute_url }}</a></li>
-    <li>RSS <a href="{{ '/rss.xml' | relative_url }}">{{ '/rss.xml' | absolute_url }}</a></li>
-  </ul>
-  <h2 id="documentation">Documentation</h2>
-  <p>New and revised pages of the manual, in full.</p>
-  <ul class="feed-list">
-    <li>Atom <a href="{{ '/docs/feed.xml' | relative_url }}">{{ '/docs/feed.xml' | absolute_url }}</a></li>
-  </ul>
+  <p>Copy a feed link into your reader. Choose Atom for full posts or RSS for summaries.</p>
+  <div class="feed-row">
+    <h2 id="blog">Development blog</h2>
+    {% include feed-links.html url="/" title="the development blog" %}
+  </div>
+  <div class="feed-row">
+    <h2 id="documentation">Documentation</h2>
+    {% include feed-links.html url="/docs/" title="the manual" atom_only=true %}
+  </div>
+  {% for group in site.data.blog_archives %}
+    {% if group[1].size > 0 %}
+    <h2 id="{{ group[0] }}">{{ group[0] | capitalize }}</h2>
+    <ul class="archive-feeds">
+      {% for entry in group[1] %}
+      {% assign archive = entry[1] %}
+      <li class="feed-row">
+        <a href="{{ archive.url | relative_url }}">{{ entry[0] | escape }}</a>
+        {% include feed-links.html url=archive.url title=archive.title %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  {% endfor %}
 </div>

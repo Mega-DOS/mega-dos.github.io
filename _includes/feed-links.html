@@ -1,0 +1,7 @@
+<span class="feed-links">
+  {% include icon.html name="feed" %}
+  <a href="{{ include.url | append: 'feed.xml' | relative_url }}" type="application/atom+xml" aria-label="Atom feed for {{ include.title | escape }}">Atom</a>
+  {% unless include.atom_only %}
+  <a href="{{ include.url | append: 'rss.xml' | relative_url }}" type="application/rss+xml" aria-label="RSS feed for {{ include.title | escape }}">RSS</a>
+  {% endunless %}
+</span>

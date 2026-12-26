@@ -157,7 +157,8 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .archive .post-row :is(h2, h3) { font-size: clamp(1.5rem, 3vw, 2rem) }
 .archive .section-title { padding-bottom: 2rem }
 .archive-links { display: flex; gap: .4rem 1.4rem; flex-wrap: wrap }
-.archive > .back + .section-title { margin-top: 1.5rem; overflow-wrap: anywhere }
+.archive-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem }
+.archive > :is(.back, .archive-nav) + .section-title { margin-top: 1.5rem; overflow-wrap: anywhere }
 .tags, .archive-index { list-style: none; padding: 0 }
 .tags { display: flex; gap: .3rem 1.1rem; flex-wrap: wrap; margin-top: .8rem }
 .tags li { min-width: 0 }
@@ -215,8 +216,18 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .prose table { display: block; overflow: auto; border-collapse: collapse; font-size: .95em }
 .prose th, .prose td { border: 1px solid var(--border); text-align: left; padding: .5rem .8rem }
 .prose th { background: var(--panel) }
-.feed-list { list-style: none; padding: 0; font: 1rem/2 var(--mono) }
-.feed-list a { margin-left: .75em }
+.feed-directory > h2 { margin-block: 1.35em .25em }
+.archive-feeds { list-style: none; padding: 0; margin: 0 }
+.feed-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding-block: .6rem; margin: 0; border-bottom: 1px solid var(--border);
+}
+.feed-row h2 { margin: 0; font-size: clamp(1.15rem, 4.5vw, 1.45rem) }
+.feed-row > a { color: var(--text); text-decoration: none; font: 600 1.12rem "Space Grotesk", sans-serif }
+.feed-row > a:hover { color: var(--cyan) }
+.feed-links { display: inline-flex; align-items: center; gap: 1rem; flex: none; color: var(--peach) }
+.feed-links .icon { width: 1rem; height: 1rem }
+.feed-links a { font: 600 .9rem var(--mono); padding-block: .65rem; color: var(--cyan) }
 header + .prose { margin-block: 2rem 3rem }
 .pager { display: flex; gap: 1.25rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border) }
 .pager a { max-width: 48%; font-size: 1.1rem; font-weight: 700 }
@@ -303,6 +314,7 @@ dialog a { display: block; padding-block: 1rem; border-bottom: 1px solid var(--b
   .foot p { text-align: center }
 }
 @media (max-width: 440px) {
+  .feed-links { gap: .75rem }
   .utilities { gap: .9rem }
   .brand { width: 7.8rem }
   .button { font-size: .83rem; padding-inline: .75rem; gap: .55em }

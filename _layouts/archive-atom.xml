@@ -1,0 +1,30 @@
+---
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="{{ site.lang }}">
+  <id>{{ page.url | absolute_url | xml_escape }}</id>
+  <title>{{ page.title | xml_escape }}</title>
+  <subtitle>{{ page.description | xml_escape }}</subtitle>
+  <link rel="self" type="application/atom+xml" href="{{ page.url | absolute_url | xml_escape }}"/>
+  <link rel="alternate" type="text/html" href="{{ page.archive_url | absolute_url | xml_escape }}"/>
+  <updated>{{ site.time | date_to_xmlschema }}</updated>
+  <author><name>{{ site.author | xml_escape }}</name></author>
+  {% assign limit = site.feed.posts_limit | default: 10 %}
+  {% for post in page.posts limit:limit %}
+  <entry>
+    <id>{{ post.id | absolute_url | xml_escape }}</id>
+    <title>{{ post.title | xml_escape }}</title>
+    <link rel="alternate" type="text/html" href="{{ post.url | absolute_url | xml_escape }}"/>
+    <published>{{ post.date | date_to_xmlschema }}</published>
+    <updated>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</updated>
+    <author><name>{{ post.author | xml_escape }}</name></author>
+    {% for tag in post.tags %}<category term="{{ tag | xml_escape }}"/>{% endfor %}
+    {% if post.image %}
+    <media:thumbnail url="{{ post.image | absolute_url | xml_escape }}"/>
+    <media:content medium="image" url="{{ post.image | absolute_url | xml_escape }}"/>
+    {% endif %}
+    <summary>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | xml_escape }}</summary>
+    <content type="html" xml:base="{{ post.url | absolute_url | xml_escape }}">{{ post.content | strip | xml_escape }}</content>
+  </entry>
+  {% endfor %}
+</feed>
