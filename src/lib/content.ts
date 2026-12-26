@@ -3,8 +3,9 @@ import { load } from 'cheerio'
 import { groupPosts } from './archives'
 
 export const siteName = 'Mega-DOS'
+export const siteTagline = 'An open-source OS for 64-bit ARM and Intel UEFI systems'
 export const siteDescription =
-  'An open-source operating system for x86-64 with a goal of rebuilding itself in 128 MiB of RAM.'
+  'Mega-DOS is an open-source OS targeting ARM64 (AArch64) and Intel x86-64 systems with UEFI. Our goal is to rebuild the whole OS from source in 128 MiB of RAM.'
 export const siteAuthor = 'Mega-DOS contributors'
 export function iso(date: Date | string) {
   return new Date(date).toISOString().replace('.000Z', '+00:00')

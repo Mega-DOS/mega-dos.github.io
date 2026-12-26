@@ -21,6 +21,7 @@ try {
     '/blog/',
     '/blog/but-why-tho/',
     '/blog/topics/',
+    '/blog/topics/stage-0/',
     '/blog/tags/',
     '/feeds/',
     '/docs/commands/',
@@ -29,7 +30,7 @@ try {
   ]) {
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
-    for (const width of [320, 390, 768, 1280]) {
+    for (const width of [320, 390, 768, 862, 1280]) {
       await page.setViewportSize({ width, height: 900 })
       const issues = await page.evaluate(() => {
         const problems = []
@@ -39,6 +40,12 @@ try {
         )) {
           a.scrollIntoView({ block: 'center' })
           const r = a.getBoundingClientRect()
+          if (a.matches('a.topic') && r.right < a.parentElement.getBoundingClientRect().right - 1) {
+            const text = document.createRange()
+            text.selectNodeContents(a)
+            if (text.getBoundingClientRect().height > parseFloat(getComputedStyle(a).lineHeight))
+              problems.push('Wrapped topic ' + a.textContent.trim())
+          }
           if (!a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)))
             problems.push(a.href)
         }

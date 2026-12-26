@@ -142,7 +142,8 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
   position: relative; z-index: 1; display: flex; align-items: center; gap: 1em;
   color: var(--pink); overflow-wrap: anywhere; padding-block: .3rem; margin-block: -.3rem;
 }
-.topic::before { content: ""; flex: 0 0 4px; height: 4px; background: #71638d }
+/* WebKit needs an explicit width to include the separator when sizing the topic. */
+.topic::before { content: ""; flex: none; width: 4px; height: 4px; background: #71638d }
 .post-row :is(h2, h3) { font-size: clamp(1.35rem, 1.9vw, 1.7rem); margin: .6rem 0; line-height: 1.24 }
 .post-row :is(h2, h3) a::after { content: ""; position: absolute; inset: 0 }
 .post-row p, .doc-row p { color: var(--muted); line-height: 1.5 }

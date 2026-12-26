@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro'
 import Icon from '../components/Icon.astro'
 import PostRow from '../components/PostRow.astro'
 import DocRow from '../components/DocRow.astro'
-import { blog, manual } from '../lib/content'
+import { blog, manual, siteTagline } from '../lib/content'
 const { posts } = await blog()
 const docs = await manual()
 ---
@@ -19,8 +19,7 @@ const docs = await manual()
           <img src="/assets/title.svg" width="548" height="108" alt="Mega-DOS" />
         </h1>
         <p class="pitch">
-          An open-source operating system for x86&#8209;64. Our goal is to rebuild the whole system
-          from source in 128&nbsp;MiB of RAM.
+          {siteTagline}. Our goal is to rebuild the whole system from source in 128&nbsp;MiB of RAM.
         </p>
         <div class="actions">
           <a class="button" href="/docs/quick-start/">

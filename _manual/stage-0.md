@@ -15,8 +15,13 @@ Start with a host that can do both. Move one job at a time to the new system.
 
 ## Reference machine
 
-The host builds a boot image and starts a disposable PC in QEMU. This PC is
-the guest. It has one x86-64 CPU, 128 MiB of RAM and a virtual NVMe disk.
+Mega-DOS targets UEFI systems with Intel x86-64 or ARM64 (AArch64) processors.
+The monitor runs on x86-64 today. Our [first ARM64 milestone](/design/specs/13/#two-uefi-demonstrations)
+is to boot in QEMU, check the memory map and print a message over the serial port.
+
+To run the monitor, the host builds a boot image and starts a disposable PC
+in QEMU. This PC is the guest. It has one x86-64 CPU, 128 MiB of RAM and
+a virtual NVMe disk.
 The [reference machine decision](/design/adr/0006/)
 explains the change from the original 16 MiB target.
 

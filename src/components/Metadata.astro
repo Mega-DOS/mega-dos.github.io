@@ -1,6 +1,6 @@
 ---
 import { createHash } from 'node:crypto'
-import { iso, siteAuthor, siteName, siteDescription } from '../lib/content'
+import { iso, siteAuthor, siteName, siteDescription, siteTagline } from '../lib/content'
 export interface Props {
   title?: string
   description?: string
@@ -33,15 +33,18 @@ const {
 } = Astro.props
 const path = notFound ? '/404.html' : Astro.url.pathname
 const url = new URL(path, Astro.site).href
-const title =
-  path === '/' ? 'Mega-DOS · An open-source operating system for x86-64' : name + ' · ' + siteName
+const title = path === '/' ? siteName + ' · ' + siteTagline : name + ' · ' + siteName
 const description =
   summary.length > 180 ? summary.slice(0, 176).replace(/\s+\S*$/, '') + '…' : summary
 // Preserve the published image URLs while the card artwork and titles are unchanged.
 const parts = [path, name, label, artwork ?? '']
 if (hero_alt) parts.push(hero_alt)
 const key = createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 16)
-const image = new URL('/assets/cards/' + key + '.png', Astro.site).href
+const card = new URL('/assets/cards/' + key + '.png', Astro.site)
+// Keep the original homepage PNG reachable when the tagline changes.
+if (path === '/')
+  card.searchParams.set('v', createHash('sha256').update(siteTagline).digest('hex').slice(0, 12))
+const image = card.href
 const alt = name + ' — ' + (hero_alt ?? 'Mega-DOS computer at sunset')
 const article = type === 'BlogPosting' || type === 'TechArticle'
 const publisher = { '@type': 'Organization', name: siteAuthor, url: Astro.site!.href }
@@ -54,6 +57,7 @@ const schema = {
   inLanguage: 'en',
   image,
   publisher,
+  ...(path === '/' ? { headline: siteTagline } : {}),
   ...(article
     ? {
         headline: name,

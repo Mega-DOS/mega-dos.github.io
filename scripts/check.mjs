@@ -64,7 +64,11 @@ function checkMeta(path, $) {
     ['width', 'height', 'type'].map((k) => meta['og:image:' + k]),
     ['1200', '630', 'image/png'],
   )
-  assert(image.startsWith(origin + '/assets/cards/') && /\/[0-9a-f]{16}\.png$/.test(image), path)
+  assert(
+    image.startsWith(origin + '/assets/cards/') &&
+      /\/[0-9a-f]{16}\.png$/.test(new URL(image).pathname),
+    path,
+  )
   assert.equal(meta['og:image'], image)
   assert.equal(meta['twitter:image'], image)
   const artwork = $('meta[property="og:image"]').attr('data-artwork')
@@ -76,14 +80,21 @@ function checkMeta(path, $) {
   const hero = $('.post-hero')
   if (hero.length) assert(hero.attr('src') === artwork && hero.attr('alt')?.trim(), path)
   const home = path === '/'
+  if (home) {
+    assert.equal($('title').text(), name + ' · ' + schema.headline)
+    assert(
+      $('.pitch')
+        .text()
+        .trim()
+        .startsWith(schema.headline + '.'),
+    )
+  }
   cards.push({
     path: 'dist' + new URL(image).pathname,
     artwork,
     home,
     hero: !!hero.length,
-    title: home
-      ? 'An open-source operating system for x86-64'
-      : name.replace(/^(Spec|ADR) \d+ · /, ''),
+    title: home ? schema.headline : name.replace(/^(Spec|ADR) \d+ · /, ''),
     label: home ? 'Stage 0 / In development' : (meta['article:section'] ?? 'Project'),
   })
   if (['BlogPosting', 'TechArticle'].includes(schema['@type'])) {
