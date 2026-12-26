@@ -5,6 +5,7 @@ import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { load } from 'cheerio'
 import { SaxesParser } from 'saxes'
 import { renderCards } from './cards.mjs'
+import { feedId } from '../src/lib/feeds.ts'
 
 const read = (path) => readFileSync('dist' + path, 'utf8')
 const files = globSync('**/*.html', { cwd: 'dist' })
@@ -190,7 +191,7 @@ for (const [path, entries] of feeds) {
   const self = $('link[rel=self],atom\\:link[rel=self]')
   assert.equal(self.attr('href'), origin + path, path)
   assert.equal(self.attr('type'), rss ? 'application/rss+xml' : 'application/atom+xml', path)
-  if (!rss) assert.equal($('feed > id').text(), origin + path, path)
+  if (!rss) assert.equal($('feed > id').text(), feedId(path, origin), path)
   if (path.startsWith('/blog/')) {
     const home = path.slice(0, path.lastIndexOf('/') + 1)
     assert.equal(
@@ -206,7 +207,7 @@ for (const [path, entries] of feeds) {
     const e = $(item),
       url = entries[i]
     assert.equal(rss ? e.find('link').text() : e.find('link').attr('href'), origin + url, path)
-    assert.equal(e.find(rss ? 'guid' : 'id').text(), origin + (rss ? url : url.slice(0, -1)), path)
+    assert.equal(e.find(rss ? 'guid' : 'id').text(), feedId(url, origin, rss), path)
     assert.deepEqual(
       e
         .find('category')
@@ -276,7 +277,7 @@ assert.equal(
 const local = [...inventory].filter((p) => !/^\/design\/(specs|adr)\//.test(p))
 const updated = lines(new Set([...historical, ...local]))
 if (updated !== readFileSync(manifest, 'utf8')) writeFileSync(manifest, updated)
-if (process.argv.includes('--cards')) await renderCards(cards)
+if (process.argv.includes('--cards')) await renderCards(cards, new URL(origin).hostname)
 console.log(
   'Checked ' +
     pages.size +

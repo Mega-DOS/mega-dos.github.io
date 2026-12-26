@@ -61,6 +61,45 @@ test('limit within each archive, preserve feed IDs and escape text and markup', 
     }
   }
 })
+test('moving the site keeps issued IDs while links and new IDs use the current domain', () => {
+  const site = new URL('https://mega-dos.dev')
+  const old = 'https://mega-dos.github.io'
+  const path = '/blog/but-why-tho/'
+  const render = (file: string) =>
+    load(
+      serializeFeed(
+        {
+          path: file,
+          entries: [{ ...post(1), url: path }, post(2)],
+          title: 'Blog',
+          home: '/blog/',
+          description: 'Updates',
+        },
+        site,
+        'Tester',
+      ),
+      { xml: true },
+    )
+  const atom = render('/feed.xml')
+  assert.equal(atom('feed > id').text(), old + '/feed.xml')
+  assert.equal(atom('link[rel=self]').attr('href'), site.origin + '/feed.xml')
+  assert.equal(atom('entry > id').first().text(), old + '/blog/but-why-tho')
+  assert.equal(atom('entry > link').first().attr('href'), site.origin + path)
+  assert.equal(atom('content').first().attr('xml:base'), site.origin + path)
+  assert.equal(atom('entry > id').last().text(), site.origin + '/blog/post-2')
+  const rss = render('/rss.xml')
+  assert.equal(rss('guid').first().text(), old + path)
+  assert.equal(rss('item > link').first().text(), site.origin + path)
+  assert.equal(rss('guid').last().text(), site.origin + '/blog/post-2/')
+  for (const file of [
+    '/docs/feed.xml',
+    '/blog/tags/monitor/feed.xml',
+    '/blog/topics/design/feed.xml',
+  ])
+    assert.equal(render(file)('feed > id').text(), old + file)
+  const newFeed = '/blog/tags/future/feed.xml'
+  assert.equal(render(newFeed)('feed > id').text(), site.origin + newFeed)
+})
 test('design targets stay on-site or link to one exact revision', () => {
   const base = 'https://github.com/Mega-DOS/MD-Design'
   const routes = new Map([['docs/adr/0002-example.md', '/design/adr/0002/']])

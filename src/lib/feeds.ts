@@ -1,5 +1,31 @@
-// Both formats share one ordered list. Atom entry IDs omit the trailing slash
-// that appears in article links and RSS GUIDs.
+// These paths already had IDs when we moved to mega-dos.dev. Keep that set
+// frozen so readers recognise earlier entries, even when a post gains a tag.
+const originalPaths = new Set([
+  '/feed.xml',
+  '/docs/feed.xml',
+  '/blog/topics/design/feed.xml',
+  '/blog/topics/stage-0/feed.xml',
+  '/blog/topics/the-meta/feed.xml',
+  '/blog/tags/boot-process/feed.xml',
+  '/blog/tags/computing-history/feed.xml',
+  '/blog/tags/monitor/feed.xml',
+  '/blog/tags/personal-computing/feed.xml',
+  '/blog/tags/self-hosting/feed.xml',
+  '/blog/but-why-tho/',
+  '/blog/design-begins/',
+  '/blog/dos-mode/',
+  '/docs/commands/',
+  '/docs/inspect-the-boot-image/',
+  '/docs/quick-start/',
+  '/docs/stage-0/',
+])
+
+// Atom entry IDs omit the trailing slash that appears in RSS GUIDs.
+export function feedId(path: string, site: URL | string, rss = false) {
+  const id = new URL(path, originalPaths.has(path) ? 'https://mega-dos.github.io' : site).href
+  return rss ? id : id.replace(/\/$/, '')
+}
+
 export function xml(text: string) {
   return text
     .replaceAll('&', '&amp;')
@@ -34,7 +60,7 @@ function atomEntry(entry: Entry, site: URL) {
   const art = entry.image && xml(new URL(entry.image, site).href)
   return [
     '<entry>',
-    '<id>' + xml(url.replace(/\/$/, '')) + '</id>',
+    '<id>' + xml(feedId(entry.url, site)) + '</id>',
     '<title>' + xml(entry.title) + '</title>',
     '<link rel="alternate" type="text/html" href="' + xml(url) + '"/>',
     '<published>' + time(entry.date) + '</published>',
@@ -58,7 +84,7 @@ function rssEntry(entry: Entry, site: URL) {
     '<item>',
     '<title>' + xml(entry.title) + '</title>',
     '<link>' + link + '</link>',
-    '<guid>' + link + '</guid>',
+    '<guid isPermaLink="false">' + xml(feedId(entry.url, site, true)) + '</guid>',
     '<dc:creator>' + xml(entry.author) + '</dc:creator>',
     ...(entry.tags ?? []).map((tag) => '<category>' + xml(tag) + '</category>'),
     '<pubDate>' + entry.date.toUTCString().replace('GMT', '+0000') + '</pubDate>',
@@ -91,7 +117,7 @@ export function serializeFeed(feed: Feed, site: URL, author: string) {
   return [
     header,
     '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en">',
-    '<id>' + url + '</id>',
+    '<id>' + xml(feedId(feed.path, site)) + '</id>',
     title,
     '<subtitle>' + description + '</subtitle>',
     '<link rel="self" type="application/atom+xml" href="' + url + '"/>',

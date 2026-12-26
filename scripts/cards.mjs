@@ -3,19 +3,20 @@
 import { chromium } from 'playwright-core'
 import { mkdir } from 'node:fs/promises'
 
-export async function renderCards(cards) {
+export async function renderCards(cards, hostname) {
   await mkdir('dist/assets/cards', { recursive: true })
   const browser = await chromium.launch({ headless: true })
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
     await page.goto(new URL('card.html', import.meta.url).href)
-    await page.evaluate(async () => {
+    await page.evaluate(async (hostname) => {
+      document.querySelector('.url span').textContent = hostname
       await document.fonts.ready
       await Promise.all([...document.querySelectorAll('img[src]')].map((image) => image.decode()))
       const background = new Image()
       background.src = '../dist/assets/workstation.webp'
       await background.decode()
-    })
+    }, hostname)
     for (const card of cards) {
       await page.evaluate(async ({ title, label, home, artwork, hero }) => {
         document.body.classList.toggle('front', home)

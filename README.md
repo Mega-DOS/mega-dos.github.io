@@ -1,6 +1,6 @@
 # Mega-DOS website
 
-[mega-dos.github.io](https://mega-dos.github.io/) · [Blog](https://mega-dos.github.io/blog/) · [Manual](https://mega-dos.github.io/docs/) · [Design](https://mega-dos.github.io/design/) · [Feeds](https://mega-dos.github.io/feeds/)
+[mega-dos.dev](https://mega-dos.dev/) · [Blog](https://mega-dos.dev/blog/) · [Manual](https://mega-dos.dev/docs/) · [Design](https://mega-dos.dev/design/) · [Feeds](https://mega-dos.dev/feeds/)
 
 Write in Markdown. The [Pages workflow](.github/workflows/site.yml) builds
 the site with Astro, checks links and metadata, renders social previews
@@ -42,15 +42,19 @@ Restart the preview after committing in MD-Design. The importer uses
 questions from the spec table in MD-Design’s README when available.
 It resolves links among design pages locally. Links to the glossary,
 research and other files open on GitHub at the same revision. Preserve
-existing heading IDs when revising a document. The deployed [design URL list](https://mega-dos.github.io/design/urls.txt)
+existing heading IDs when revising a document. The deployed [design URL list](https://mega-dos.dev/design/urls.txt)
 includes its headings and is generated on each build.
 
 The workflow checks MD-Design’s `main` hourly at minute 23 UTC and skips
 unchanged revisions. Pushes to the website’s `main` and manual runs of
 [Build and publish website](https://github.com/Mega-DOS/mega-dos.github.io/actions/workflows/site.yml)
-on that branch rebuild immediately. Check [the published revision](https://mega-dos.github.io/design/revision.txt)
+on that branch rebuild immediately. Check [the published revision](https://mega-dos.dev/design/revision.txt)
 or the source link on a document. Keep the Pages publishing source set
 to GitHub Actions so the importer and image renderer can run.
+
+GitHub Pages serves `mega-dos.dev` through the repository’s custom domain
+setting. The [Astro site URL](astro.config.mjs) supplies the canonical
+links, sitemap, feeds and hostname printed on share cards.
 
 ## Write a post
 
@@ -79,8 +83,8 @@ Link to the [manual](/docs/) or the relevant design issue.
 
 Use `topic` for one broad category beside the date. Add `tags` as a YAML
 list for subjects that cross topics. Both are optional. Reuse the spelling
-in the [topic directory](https://mega-dos.github.io/blog/topics/) and
-[tag directory](https://mega-dos.github.io/blog/tags/). Each directory lists
+in the [topic directory](https://mega-dos.dev/blog/topics/) and
+[tag directory](https://mega-dos.dev/blog/tags/). Each directory lists
 post counts and links to newest-first archives, such as `/blog/topics/stage-0/`
 and `/blog/tags/boot-process/`. Search by topic or tag name, or type
 `#Monitor`. Tags appear in both feeds and the page metadata. The build
@@ -101,19 +105,23 @@ Move large media to object storage if it begins to dominate the repository.
 
 To publish a draft, move it to `_posts/` with the date prefix. Check the
 homepage, archive and post. The homepage shows the latest three entries.
-The [Atom feed](https://mega-dos.github.io/feed.xml) carries full posts.
-[RSS](https://mega-dos.github.io/rss.xml) carries summaries.
+The [Atom feed](https://mega-dos.dev/feed.xml) carries full posts.
+[RSS](https://mega-dos.dev/rss.xml) carries summaries.
 Every topic and tag automatically gets the same two formats. Append
 `feed.xml` or `rss.xml` to an archive URL, such as
-[`/blog/topics/stage-0/feed.xml`](https://mega-dos.github.io/blog/topics/stage-0/feed.xml).
+[`/blog/topics/stage-0/feed.xml`](https://mega-dos.dev/blog/topics/stage-0/feed.xml).
 Each feed includes the ten newest matching posts. The archive and
-[feed directory](https://mega-dos.github.io/feeds/) link to both formats.
+[feed directory](https://mega-dos.dev/feeds/) link to both formats.
+
+Feed readers use Atom IDs and RSS GUIDs to recognise articles they’ve already
+seen. The [feed writer](src/lib/feeds.ts) preserves IDs issued on the original
+domain. New posts, manual pages and feeds get IDs on `mega-dos.dev` automatically.
 
 ## Add a manual page
 
 Create `_manual/my-guide.md` for `/docs/my-guide/`. Keep the filename stable.
 Set `date` to the most recent substantial revision so the
-[manual feed](https://mega-dos.github.io/docs/feed.xml) picks it up.
+[manual feed](https://mega-dos.dev/docs/feed.xml) picks it up.
 Use a unique numeric order and keep pages of a group together. The index,
 sidebar and previous and next links follow this order.
 

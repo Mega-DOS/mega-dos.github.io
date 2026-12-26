@@ -25,7 +25,7 @@ jobs:
           revision=$(git ls-remote --exit-code https://github.com/Mega-DOS/MD-Design.git refs/heads/main | cut -f1)
           test -n "$revision"
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            published=$(curl -fsSL --retry 2 https://mega-dos.github.io/design/revision.txt || true)
+            published=$(curl -fsSL --retry 2 https://mega-dos.dev/design/revision.txt || true)
             if [[ "$revision" == "$published" ]]; then
               echo "Already published MD-Design $revision"
               exit 0
