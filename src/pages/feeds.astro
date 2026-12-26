@@ -30,7 +30,7 @@ const { archives } = await blog()
             <ul class="archive-feeds">
               {groups.map((group) => (
                 <li class="feed-row">
-                  <a href={group.url}>{group.name}</a>
+                  <a href={group.url}>{group.name}</a>{' '}
                   <FeedLinks url={group.url} title={group.title} />
                 </li>
               ))}

@@ -12,7 +12,7 @@ const { url, title, atomOnly } = Astro.props
   <Icon name="feed" />
   <a href={url + 'feed.xml'} type="application/atom+xml" aria-label={'Atom feed for ' + title}>
     Atom
-  </a>
+  </a>{' '}
   {!atomOnly && (
     <a href={url + 'rss.xml'} type="application/rss+xml" aria-label={'RSS feed for ' + title}>
       RSS
