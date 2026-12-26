@@ -20,6 +20,10 @@
 /blog/tags/monitor/
 /blog/tags/personal-computing/
 /blog/tags/self-hosting/
+/blog/topics/
+/blog/topics/design/
+/blog/topics/stage-0/
+/blog/topics/the-meta/
 /design/
 /design/#decisions
 /design/#specifications

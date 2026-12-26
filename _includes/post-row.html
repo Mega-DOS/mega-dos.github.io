@@ -1,6 +1,6 @@
 {% assign heading = include.heading | default: "h2" %}
 <article class="post-row">
-  <div class="meta">{% include date.html date=post.date %}{% if post.topic %}<span>{{ post.topic | escape }}</span>{% endif %}</div>
+  {% include post-meta.html post=post %}
   <{{ heading }}><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></{{ heading }}>
   <p>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 160 | escape }}</p>
   {% if page.section == 'Blog' %}{% include tags.html tags=post.tags %}{% endif %}

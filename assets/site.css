@@ -136,8 +136,13 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .post-row { position: relative; padding: 1.65rem 0 1.8rem }
 .post-row + .post-row { border-top: 1px solid var(--border) }
 .meta { display: flex; align-items: center; color: var(--peach); letter-spacing: .065em; gap: 1em }
-.meta span { display: flex; align-items: center; gap: 1em; color: var(--pink) }
-.meta span::before { content: ""; width: 4px; height: 4px; background: #71638d }
+.meta time { flex-shrink: 0 }
+/* The topic precedes the stretched title link, so it needs to sit above it. */
+.topic {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 1em;
+  color: var(--pink); overflow-wrap: anywhere; padding-block: .3rem; margin-block: -.3rem;
+}
+.topic::before { content: ""; flex: 0 0 4px; height: 4px; background: #71638d }
 .post-row :is(h2, h3) { font-size: clamp(1.35rem, 1.9vw, 1.7rem); margin: .6rem 0; line-height: 1.24 }
 .post-row :is(h2, h3) a::after { content: ""; position: absolute; inset: 0 }
 .post-row p, .doc-row p { color: var(--muted); line-height: 1.5 }
@@ -151,9 +156,9 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
 .group h2 { color: var(--pink); text-align: left }
 .archive .post-row :is(h2, h3) { font-size: clamp(1.5rem, 3vw, 2rem) }
 .archive .section-title { padding-bottom: 2rem }
-.archive-links { display: flex; gap: 1.4rem; flex-wrap: wrap }
+.archive-links { display: flex; gap: .4rem 1.4rem; flex-wrap: wrap }
 .archive > .back + .section-title { margin-top: 1.5rem; overflow-wrap: anywhere }
-.tags, .tag-index { list-style: none; padding: 0 }
+.tags, .archive-index { list-style: none; padding: 0 }
 .tags { display: flex; gap: .3rem 1.1rem; flex-wrap: wrap; margin-top: .8rem }
 .tags li { min-width: 0 }
 /* Each tag must sit above the stretched link on its post title. */
@@ -162,14 +167,17 @@ kbd { font: .75rem var(--mono); padding: 0 .35rem; border-radius: 3px; backgroun
   color: var(--cyan); font: .86rem/1.4 var(--mono);
 }
 .tags a span { color: var(--pink); margin-right: .15em }
-.tags a[aria-current], .tags a:hover { text-decoration: underline; text-underline-offset: .25em }
-.tag-index a {
+.tags a:is([aria-current], :hover), .topic:is([aria-current], :hover) {
+  text-decoration: underline; text-underline-offset: .25em;
+}
+.archive-index a {
   display: flex; gap: 1rem; align-items: center; border-bottom: 1px solid var(--border);
   padding-block: 1.35rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere;
 }
-.tag-index span::before { content: "#"; color: var(--pink); margin-right: .35em }
-.tag-index small { margin-left: auto; white-space: nowrap; color: var(--muted); font: .9rem var(--mono) }
-.tag-index .icon { color: var(--cyan); width: 1rem }
+.tags-index span::before { content: "#"; color: var(--pink); margin-right: .35em }
+.topics-index span::before { content: ""; display: inline-block; width: .45em; height: .45em; background: var(--pink); margin: 0 .7em .1em 0 }
+.archive-index small { margin-left: auto; white-space: nowrap; color: var(--muted); font: .9rem var(--mono) }
+.archive-index .icon { color: var(--cyan); width: 1rem }
 
 /* Long-form reading */
 .reading, .manual { padding-block: clamp(2.5rem, 6vw, 5rem) 6rem }

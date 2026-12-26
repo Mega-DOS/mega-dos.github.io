@@ -13,7 +13,7 @@ function showMatches() {
   const titleMatch = page => terms.every(term => page.title.toLowerCase().includes(term));
   const matches = pages.filter(page => {
     const tags = (page.tags || []).map(tag => '#' + tag);
-    const text = [page.title, page.section, ...tags, page.text].join(' ').toLowerCase();
+    const text = [page.title, page.section, page.topic, ...tags, page.text].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   }).sort((a, b) => titleMatch(b) - titleMatch(a));
   statusLine.textContent = matches.length

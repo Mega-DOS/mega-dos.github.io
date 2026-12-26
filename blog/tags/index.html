@@ -1,20 +1,7 @@
 ---
-layout: default
+layout: blog-directory
 section: Blog
+directory: tags
 title: Blog tags
 description: Browse the Mega-DOS development blog by tag across all topics.
 ---
-<div class="wrap reading archive">
-  <a class="back" href="{{ '/blog/' | relative_url }}">← Development blog</a>
-  <div class="section-title"><h1>Blog tags</h1></div>
-  <ul class="tag-index">
-    {% for entry in site.data.tag_urls %}
-      {% assign tag = entry[0] %}
-      {% assign total = site.tags[tag].size %}
-      <li><a href="{{ entry[1] | relative_url }}"><span>{{ tag | escape }}</span>
-        <small>{{ total }} {% if total == 1 %}post{% else %}posts{% endif %}</small>
-        {% include icon.html name="chevron" %}
-      </a></li>
-    {% endfor %}
-  </ul>
-</div>

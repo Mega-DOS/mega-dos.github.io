@@ -1,0 +1,8 @@
+<div class="meta">
+  {% include date.html date=include.post.date %}
+  {% if include.post.topic %}
+    {% assign topic = include.post.topic %}
+    {% assign archive = site.data.blog_archives.topics[topic] %}
+    <a class="topic" href="{{ archive.url | relative_url }}"{% if page.url == archive.url %} aria-current="page"{% endif %}>{{ topic | escape }}</a>
+  {% endif %}
+</div>

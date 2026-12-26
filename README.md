@@ -78,8 +78,10 @@ Link to the [manual](/docs/) or the relevant design issue.
 
 Use `topic` for one broad category beside the date. Add `tags` as a YAML
 list for subjects that cross topics. Both are optional. Reuse the spelling
-in the [tag directory](https://mega-dos.github.io/blog/tags/). Each tag gets a newest-first archive,
-such as `/blog/tags/boot-process/`. Search for a tag by name or type
+in the [topic directory](https://mega-dos.github.io/blog/topics/) and
+[tag directory](https://mega-dos.github.io/blog/tags/). Each directory lists
+post counts and links to newest-first archives, such as `/blog/topics/stage-0/`
+and `/blog/tags/boot-process/`. Search by topic or tag name, or type
 `#Monitor`. Tags appear in both feeds and the page metadata. The build
 rejects distinct names that would produce the same URL.
 

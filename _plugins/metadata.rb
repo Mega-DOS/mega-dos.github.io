@@ -13,11 +13,11 @@ module MegaDOS
       kind = case page["layout"]
              when "post" then "BlogPosting"
              when "manual", "design" then "TechArticle"
-             when "tag" then "CollectionPage"
+             when "blog-directory", "blog-archive" then "CollectionPage"
              else
                case path
                when "/" then "WebSite"
-               when "/docs/", "/blog/", "/blog/tags/", "/design/" then "CollectionPage"
+               when "/docs/", "/blog/", "/design/" then "CollectionPage"
                else "WebPage"
                end
              end
@@ -28,7 +28,7 @@ module MegaDOS
       description = description[0, 176].sub(/\s+\S*\z/, "") + "…" if description.size > 180
       label = case page["layout"]
               when "post" then page["topic"] || "Development blog"
-              when "tag" then "Blog tags"
+              when "blog-archive" then "Blog #{page['directory']}"
               when "design" then "#{page['kind']} #{page['number']}"
               when "manual" then "Manual / #{page['group']}"
               else "Mega-DOS"

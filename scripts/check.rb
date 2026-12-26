@@ -19,7 +19,7 @@ pages = root.glob("**/*.html").to_h do |file|
 end
 
 # Check both directions, including duplicate slugs that Jekyll would overwrite.
-posts = site.posts.docs.sort_by(&:date).reverse
+posts = site.posts.docs.sort.reverse
 manual = site.collections.fetch("manual").docs.sort_by { |doc| doc.data.fetch("order") }
 items = posts + manual
 abort "Each manual page needs its own order" unless manual.map { |d| d.data["order"] }.uniq.size == manual.size
@@ -36,23 +36,45 @@ abort "Missing or duplicate entry in search" unless index.map { |e| e.fetch("url
 abort "Empty search entry" if index.any? { |e| %w[title section text].any? { |key| e[key].to_s.empty? } }
 
 # Readers can reach each archive from the directory and from every member post.
-routes = site.data.fetch("tag_urls")
-directory = pages.fetch("/blog/tags/").css(".tag-index a").map { |a| a["href"] }
-abort "Blog tag directory mismatch" unless directory == routes.values
-site.tags.each do |tag, members|
-  archive = pages.fetch(routes.fetch(tag))
-  actual = archive.css(".post-row h2 a").map { |a| a["href"] }
-  abort "Wrong posts or order for #{tag}" unless actual == members.map(&:url)
+archives = site.data.fetch("blog_archives")
+topics = posts.select { |post| post.data["topic"] }.group_by { |post| post.data["topic"] }
+{"tags" => site.tags, "topics" => topics}.each do |kind, groups|
+  path = "/blog/#{kind}/"
+  routes = archives.fetch(kind)
+  directory = pages.fetch(path).css(".archive-index a").map do |link|
+    [link.at_css("span").text, link["href"], link.at_css("small").text.strip]
+  end
+  expected = groups.keys.sort_by(&:downcase).map do |name|
+    count = groups.fetch(name).size
+    url = routes.fetch(name).fetch("url")
+    actual = pages.fetch(url).css(".post-row h2 a").map { |a| a["href"] }
+    abort "Wrong posts or order for #{url}" unless actual == groups.fetch(name).map(&:url)
+    [name, url, count == 1 ? "1 post" : "#{count} posts"]
+  end
+  abort "Blog directory mismatch at #{path}" unless directory == expected
+  abort "Missing link to #{path}" if groups.any? && !pages.fetch("/blog/").at_css("nav a[href='#{path}']")
 end
-search_tags = index.to_h { |entry| [entry["url"], entry.fetch("tags", [])] }
+search_by_url = index.to_h { |entry| [entry.fetch("url"), entry] }
+topic_links = posts.to_h do |post|
+  topic = post.data["topic"]
+  abort "Wrong topic in search for #{post.url}" unless search_by_url.fetch(post.url)["topic"] == topic
+  [post.url, topic ? [archives.fetch("topics").fetch(topic).fetch("url")] : []]
+end
+pages.each do |path, page|
+  page.css(".post-row").each do |row|
+    url = row.at_css("h2 a, h3 a")["href"]
+    abort "Wrong topic for #{url} on #{path}" unless row.css("a.topic").map { |a| a["href"] } == topic_links.fetch(url)
+  end
+end
 posts.each do |post|
   page = pages.fetch(post.url)
+  abort "Wrong topic link on #{post.url}" unless page.css("a.topic").map { |a| a["href"] } == topic_links.fetch(post.url)
   tags = post.data.fetch("tags", [])
   links = page.css('a[rel="tag"]').map { |a| a["href"] }
   metadata = page.css('meta[property="article:tag"]').map { |node| node["content"] }
   schema = JSON.parse(page.at_css('script[type="application/ld+json"]').text)
-  abort "Wrong tag links on #{post.url}" unless links == tags.map { |tag| routes.fetch(tag) }
-  unless [search_tags[post.url], metadata, schema.fetch("keywords", [])].all? { |list| list == tags }
+  abort "Wrong tag links on #{post.url}" unless links == tags.map { |tag| archives.fetch("tags").fetch(tag).fetch("url") }
+  unless [search_by_url.fetch(post.url).fetch("tags", []), metadata, schema.fetch("keywords", [])].all? { |list| list == tags }
     abort "Wrong tags in search or metadata for #{post.url}"
   end
   next unless post.data.key?("hero_alt")
@@ -119,7 +141,7 @@ abort "Unexpected sitemap entries" unless sitemap.sort == (pages.keys - ["/404.h
       link = entry.at_css("link")
       url = (link["href"] || link.text).delete_prefix(origin)
       categories = entry.css("category").map { |node| node["term"] || node.text }
-      abort "Missing tags in #{path} for #{url}" unless (search_tags.fetch(url) - categories).empty?
+      abort "Missing tags in #{path} for #{url}" unless (search_by_url.fetch(url).fetch("tags", []) - categories).empty?
     end
   end
   urls << path

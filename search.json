@@ -8,6 +8,7 @@ sitemap: false
     {
       "title": {{ item.title | jsonify }},
       "section": {{ item.section | jsonify }},
+      {% if item.topic %}"topic": {{ item.topic | jsonify }},{% endif %}
       {% if item.tags.size > 0 %}"tags": {{ item.tags | jsonify }},{% endif %}
       "url": {{ item.url | relative_url | jsonify }},
       "text": {{ item.content | strip_html | normalize_whitespace | jsonify }}

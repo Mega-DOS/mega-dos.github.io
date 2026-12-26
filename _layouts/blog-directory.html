@@ -1,0 +1,16 @@
+---
+layout: default
+---
+<div class="wrap reading archive">
+  <a class="back" href="{{ '/blog/' | relative_url }}">← Development blog</a>
+  <div class="section-title"><h1>{{ page.title | escape }}</h1></div>
+  <ul class="archive-index {{ page.directory }}-index">
+    {% for entry in site.data.blog_archives[page.directory] %}
+      {% assign total = entry[1].count %}
+      <li><a href="{{ entry[1].url | relative_url }}"><span>{{ entry[0] | escape }}</span>
+        <small>{{ total }} {% if total == 1 %}post{% else %}posts{% endif %}</small>
+        {% include icon.html name="chevron" %}
+      </a></li>
+    {% endfor %}
+  </ul>
+</div>
