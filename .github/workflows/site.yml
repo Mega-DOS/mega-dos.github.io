@@ -37,6 +37,10 @@ jobs:
     needs: source
     if: needs.source.outputs.revision != ''
     runs-on: ubuntu-latest
+    env:
+      MD_CORE: vendor/MD-Core
+      MD_DESIGN: vendor/MD-Design
+      ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,24 +58,20 @@ jobs:
           ref: 4ae102f3ac9f2381da4f5d666606a1975fb0475f
           path: vendor/MD-Core
           persist-credentials: false
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-          bundler-cache: true
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - run: npm ci --ignore-scripts
-      - run: npx playwright-core install chromium --only-shell
-      - run: bundle exec ruby scripts/check.rb --cards
-        env:
-          MD_CORE: vendor/MD-Core
-          MD_DESIGN: vendor/MD-Design
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm exec playwright-core install chromium --only-shell
+      - run: pnpm test
       - run: git diff --exit-code -- scripts/urls.txt
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: _site
+          path: dist
 
   deploy:
     needs: check

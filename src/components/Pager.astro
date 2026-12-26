@@ -1,0 +1,28 @@
+---
+interface Target {
+  title: string
+  url: string
+}
+interface Props {
+  label: string
+  previous?: Target
+  next?: Target
+  blog?: boolean
+}
+const { label, previous, next, blog } = Astro.props
+---
+
+<nav class="pager" aria-label={label}>
+  {previous && (
+    <a href={previous.url}>
+      <small>{blog ? '← Older post' : '← Previous'}</small>
+      {previous.title}
+    </a>
+  )}
+  {next && (
+    <a class="next" href={next.url}>
+      <small>{blog ? 'Newer post →' : 'Next →'}</small>
+      {next.title}
+    </a>
+  )}
+</nav>

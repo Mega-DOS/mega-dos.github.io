@@ -3,7 +3,7 @@
 [mega-dos.github.io](https://mega-dos.github.io/) · [Blog](https://mega-dos.github.io/blog/) · [Manual](https://mega-dos.github.io/docs/) · [Design](https://mega-dos.github.io/design/) · [Feeds](https://mega-dos.github.io/feeds/)
 
 Write in Markdown. The [Pages workflow](.github/workflows/site.yml) builds
-the site with Jekyll, checks links and metadata, renders social previews
+the site with Astro, checks links and metadata, renders social previews
 and deploys a successful build of `main`. Pull requests run the same checks
 without publishing. Keep specifications in [MD-Design](https://github.com/Mega-DOS/MD-Design)
 and implementation details in [MD-Core](https://github.com/Mega-DOS/MD-Core).
@@ -12,21 +12,21 @@ and implementation details in [MD-Core](https://github.com/Mega-DOS/MD-Core).
 
 ## Preview a change
 
-Use Ruby 3.3 or newer with Bundler and a full Git checkout of MD-Design
+Use Node 24 or newer, the pnpm version in [package.json](package.json)
+and a full Git checkout of MD-Design
 alongside this repository or at `~/Developer/MD-Design`. For another location,
 set `MD_DESIGN` to the checkout path. The output is static HTML, CSS,
 images, local fonts and a small search script.
 
 ```sh
-bundle config set --local path vendor/bundle
-bundle install
-bundle exec jekyll serve
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Open [localhost:4000](http://localhost:4000/). Edits rebuild automatically.
-Restart the server after changing `_config.yml`. To include unpublished
-posts from `_drafts/`, add `--drafts` to the serve command. This is a
-public repository. Keep private drafts outside Git.
+Open [localhost:4321](http://localhost:4321/). Edits rebuild automatically.
+Use `MD_DRAFTS=1 pnpm dev` to preview unpublished posts in `_drafts/`
+and posts marked `draft: true`. Production omits drafts and future posts.
+This is a public repository. Keep private drafts outside Git.
 
 ## Publish a spec or architecture decision
 
@@ -37,7 +37,7 @@ level-one heading. Use regular relative Markdown links. No front matter is
 needed. A spec such as `02-reference-machine.md` lives at `/design/specs/02/`.
 An ADR such as `0006-first-reference-machine.md` lives at `/design/adr/0006/`.
 
-The [importer](_plugins/design.rb) reads the checkout’s committed HEAD.
+The [Astro content loader](src/lib/design-loader.ts) reads the checkout’s committed HEAD.
 Restart the preview after committing in MD-Design. The importer uses
 questions from the spec table in MD-Design’s README when available.
 It resolves links among design pages locally. Links to the glossary,
@@ -56,7 +56,8 @@ to GitHub Actions so the importer and image renderer can run.
 
 Start in `_drafts/my-post.md` or create `_posts/YYYY-MM-DD-my-post.md`.
 The filename sets the publication day in UTC and the permanent address
-`/blog/my-post/`. Give every post a unique slug. A new title can keep the
+`/blog/my-post/`. Give every post a unique slug, starting with a letter or
+digit. The directories `topics` and `tags` are reserved. A new title can keep the
 same filename. Use the following front matter and replace the sample credits
 with the contributors to the post.
 
@@ -86,7 +87,7 @@ and `/blog/tags/boot-process/`. Search by topic or tag name, or type
 rejects distinct names that would produce the same URL.
 
 Without a description the post list uses the first paragraph. Put media
-under `assets/blog/my-post/` with attribution and useful alt text.
+under `public/assets/blog/my-post/` with attribution and useful alt text.
 Set `image` for a share preview and feed thumbnail. Add `hero_alt` to
 show the illustration above the article and fill the share card with it.
 Use a wide image with the subject toward the right so the title stays legible.
@@ -149,29 +150,32 @@ Search and the sitemap include all design pages. The blog and manual feeds
 keep their original scope.
 
 The preview server renders the HTML metadata. To generate the actual
-1200 × 630 PNGs in `_site/assets/cards/`, use Node 24 and run the release check.
+1200 × 630 PNGs in `dist/assets/cards/`, run a production build.
 The build uses headless Chromium to typeset [the card template](scripts/card.html).
 
 ```sh
-npm ci --ignore-scripts
-npx playwright-core install chromium --only-shell
-bundle exec ruby scripts/check.rb --cards
+pnpm exec playwright-core install chromium --only-shell
+pnpm build
+pnpm preview
 ```
 
 ## Check and publish
 
 ```sh
-bundle exec ruby scripts/check.rb
+pnpm check
+pnpm test
 ```
 
-This builds production output under `_site/` and checks page links,
-fragments, canonical addresses, the search index, sitemap and feeds.
+The type check includes the Markdown schemas in [content.config.ts](src/content.config.ts).
+The test run exercises archive and feed handling, builds `dist/`, checks
+links, fragments, canonical addresses, the search index, sitemap and feeds,
+then opens the built site in headless Chromium.
 Commit the updated [URL list](scripts/urls.txt) with new website pages
 and headings. Imported documents have their own generated list.
-Preserve old heading IDs with Kramdown’s `{: #old-id }` or keep an alias.
+Keep old heading IDs reachable with an HTML alias such as `<a id="old-id"></a>`.
 Leave a forwarding page at any retired address. CI also checks monitor verbs
 and test names against the MD-Core revision pinned in the workflow. To check
-a local checkout, run `MD_CORE=/path/to/MD-Core bundle exec ruby scripts/check.rb`.
+a local checkout, run `MD_CORE=/path/to/MD-Core pnpm test`.
 
 Preview narrow and wide screens. Try the search button or press `/`.
 Search loads `/search.json` on demand. Every article is reachable with
@@ -188,20 +192,20 @@ own licenses and attribution notices.
   contributors and OpenAI Codex come from [MD-Design](https://github.com/Mega-DOS/MD-Design)
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The site
   adapts their layout, internal links and summaries.
-- The [logo](assets/mega-dos-logo.svg) and [disk mark](assets/mega-dos-mark.svg)
+- The [logo](public/assets/mega-dos-logo.svg) and [disk mark](public/assets/mega-dos-mark.svg)
   come unchanged from [MD-Design](https://github.com/Mega-DOS/MD-Design).
   Offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
   to the extent rights exist. Credit Mega-DOS contributors and indicate
   changes when sharing adaptations.
 - Mega-DOS contributors and OpenAI Codex created the pixel lettering and icons.
-  The [living room illustration](assets/blog/but-why-tho/living-room.webp)
+  The [living room illustration](public/assets/blog/but-why-tho/living-room.webp)
   for “But why tho” was generated with OpenAI image generation and encoded as WebP.
-  The [workstation illustration](assets/workstation.webp) was generated with
-  OpenAI image generation and encoded as WebP. The [monitor screenshot](assets/blog/dos-mode/exam.png)
+  The [workstation illustration](public/assets/workstation.webp) was generated with
+  OpenAI image generation and encoded as WebP. The [monitor screenshot](public/assets/blog/dos-mode/exam.png)
   is guest output from [MD-Core](https://github.com/Mega-DOS/MD-Core/tree/4ae102f3ac9f2381da4f5d666606a1975fb0475f)
   by Mega-DOS contributors, under the [MIT License](https://github.com/Mega-DOS/MD-Core/blob/main/LICENSE).
 - Self-hosted Latin WOFF2 files from Fontsource 6.0.0 include
-  [Space Grotesk](assets/fonts/space-grotesk-license.txt) and
-  [IBM Plex Mono](assets/fonts/ibm-plex-mono-license.txt), both under SIL OFL 1.1.
+  [Space Grotesk](public/assets/fonts/space-grotesk-license.txt) and
+  [IBM Plex Mono](public/assets/fonts/ibm-plex-mono-license.txt), both under SIL OFL 1.1.
 - OpenAI Codex co-authored the [agent instructions](AGENTS.md) and
   [GitHub issue workflow](docs/agents/issue-tracker.md).

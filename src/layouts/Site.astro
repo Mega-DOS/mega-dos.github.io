@@ -1,0 +1,112 @@
+---
+import Icon from '../components/Icon.astro'
+import Metadata, { type Props as Meta } from '../components/Metadata.astro'
+interface Props extends Meta {
+  section?: '/' | 'Blog' | 'Documentation' | 'Design'
+}
+const { section, ...meta } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Metadata {...meta} />
+    <link rel="icon" type="image/svg+xml" href="/assets/mega-dos-mark.svg" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script is:inline defer src="/assets/search.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="masthead">
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/assets/mega-dos-logo.svg" alt="Mega-DOS home" width="908" height="224" />
+        </a>
+        <nav aria-label="Main">
+          <a href="/" aria-current={section === '/' ? 'page' : undefined}>
+            Home
+          </a>
+          <a href="/blog/" aria-current={section === 'Blog' ? 'true' : undefined}>
+            Blog
+          </a>
+          <a href="/docs/" aria-current={section === 'Documentation' ? 'true' : undefined}>
+            Documentation
+          </a>
+          <a href="/design/" aria-current={section === 'Design' ? 'true' : undefined}>
+            Design
+          </a>
+        </nav>
+        <div class="utilities">
+          <button
+            id="open-search"
+            aria-label="Search posts, documentation and design"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <Icon name="search" />
+            <span>Search</span>
+            <kbd>/</kbd>
+          </button>
+          <a href="https://github.com/Mega-DOS">
+            GitHub <Icon name="external" />
+          </a>
+          <a
+            class="feeds"
+            aria-label="Subscribe to feeds"
+            title="Subscribe to feeds"
+            href="/feeds/"
+          >
+            <Icon name="feed" />
+          </a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <nav aria-label="Project resources">
+          <img src="/assets/mega-dos-mark.svg" width="32" height="32" alt="Mega-DOS" />
+          <a href="https://github.com/Mega-DOS/MD-Core">Core</a>
+          <a href="https://github.com/Mega-DOS/MD-Design">MD-Design</a>
+          <a href="https://github.com/Mega-DOS/mega-dos.github.io">Website</a>
+          <a href="/feeds/">
+            <Icon name="feed" /> Feeds
+          </a>
+        </nav>
+        <p>
+          © 2026 Mega-DOS contributors ·{' '}
+          <a href="https://github.com/Mega-DOS/mega-dos.github.io/blob/main/LICENSE">
+            Site code · MIT
+          </a>
+          <br />
+          <a href="https://github.com/Mega-DOS/MD-Design">Logo by Mega-DOS contributors</a> ·{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        </p>
+      </div>
+    </footer>
+    <dialog aria-label="Search Mega-DOS" data-index="/search.json">
+      <form method="dialog">
+        <Icon name="search" />
+        <input
+          type="text"
+          role="searchbox"
+          inputmode="search"
+          aria-label="Search blog, docs and design"
+          placeholder="Search blog, docs and design"
+          autofocus
+        />
+        <button aria-label="Close search">
+          <Icon name="close" />
+        </button>
+      </form>
+      <p role="status"></p>
+      <ul></ul>
+    </dialog>
+  </body>
+</html>

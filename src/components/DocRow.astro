@@ -1,0 +1,18 @@
+---
+import Pixel from './Pixel.astro'
+import Icon from './Icon.astro'
+import type { Manual } from '../lib/content'
+interface Props {
+  doc: Manual
+}
+const { doc } = Astro.props
+---
+
+<a class="doc-row" href={doc.url}>
+  <Pixel name={doc.icon} />
+  <div>
+    <strong>{doc.title}</strong>
+    <p>{doc.description}</p>
+  </div>
+  <Icon name="chevron" />
+</a>

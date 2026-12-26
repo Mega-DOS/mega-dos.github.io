@@ -1,0 +1,56 @@
+---
+interface Props {
+  name: 'monitor' | 'chip' | 'disk' | 'folder'
+}
+const { name } = Astro.props
+---
+
+<svg
+  class="pixel"
+  width="40"
+  height="40"
+  viewBox="0 0 20 20"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {name === 'monitor' && (
+    <>
+      <path fill="#5370c2" d="M3 3h16v12h-7v1h4v2H4v-2h4v-1H2V3z" />
+      <path fill="#66e9ee" d="M1 2h17v12H1zM4 16h11v1H4z" />
+      <path fill="#b9ffff" d="M1 2h16v1H2v10H1z" />
+      <path fill="#111235" d="M3 4h13v8H3z" />
+      <path fill="#49ffe1" d="M5 5h1v1h1v1h1v1H7v1H6v1H5V9h1V8h1V7H6V6H5zm4 4h4v1H9z" />
+    </>
+  )}
+  {name === 'chip' && (
+    <>
+      <path
+        fill="#ebbbff"
+        d="M5 1h1v18H5zM8 1h1v18H8zM11 1h1v18h-1zM14 1h1v18h-1zM1 5h18v1H1zM1 8h18v1H1zM1 11h18v1H1zM1 14h18v1H1z"
+      />
+      <path fill="#9155de" d="M3 3h14v14H3z" />
+      <path fill="#ce92ff" d="M3 3h13v12H3z" />
+      <path fill="#322458" d="M5 5h10v10H5z" />
+      <path fill="#a765fa" d="M7 7h6v6H7z" />
+      <path fill="#fbe1ff" d="M7 7h5v1H8v3H7z" />
+    </>
+  )}
+  {name === 'disk' && (
+    <>
+      <path fill="#c64485" d="M2 2h14v1h1v1h1v14H2z" />
+      <path fill="#ff789f" d="M2 2h13v1h1v1h1v12H2z" />
+      <path fill="#542460" d="M5 2h9v6H5zM4 10h11v8H4z" />
+      <path fill="#fff1c2" d="M6 2h7v5H6zM5 11h9v6H5z" />
+      <path fill="#894979" d="M10 2h2v4h-2zM6 12h7v1H6zM6 14h5v1H6z" />
+    </>
+  )}
+  {name === 'folder' && (
+    <>
+      <path fill="#ef8059" d="M2 3h6v2h10v12H2z" />
+      <path fill="#ffbd69" d="M1 3h6v1h1v2h9v10H1z" />
+      <path fill="#fff0bb" d="M3 5h12v4H3z" />
+      <path fill="#ffba63" d="M2 8h17v3h-1v3h-1v2H1v-4h1z" />
+      <path fill="#ffe289" d="M2 8h17v1H3v3H2v3H1v-4h1z" />
+    </>
+  )}
+</svg>

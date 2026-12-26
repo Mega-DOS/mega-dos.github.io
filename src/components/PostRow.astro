@@ -1,0 +1,21 @@
+---
+import PostMeta from './PostMeta.astro'
+import Tags from './Tags.astro'
+import type { Post } from '../lib/content'
+interface Props {
+  post: Post
+  home?: boolean
+}
+const { post, home } = Astro.props
+const Heading = home ? 'h3' : 'h2'
+const summary = post.description.replace(/\s+/g, ' ').trim()
+---
+
+<article class="post-row">
+  <PostMeta post={post} />
+  <Heading>
+    <a href={post.url}>{post.title}</a>
+  </Heading>
+  <p>{summary.length > 160 ? summary.slice(0, 157) + '...' : summary}</p>
+  {!home && <Tags tags={post.tags} />}
+</article>

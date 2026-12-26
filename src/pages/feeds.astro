@@ -1,0 +1,43 @@
+---
+import Site from '../layouts/Site.astro'
+import FeedLinks from '../components/FeedLinks.astro'
+import { blog } from '../lib/content'
+import { directories } from '../lib/archives'
+const { archives } = await blog()
+---
+
+<Site
+  title="Feeds"
+  description="Subscribe to the Mega-DOS blog, a single topic or tag, or the manual. Get full posts in Atom and summaries in RSS."
+>
+  <div class="wrap reading prose feed-directory">
+    <h1>Feeds</h1>
+    <p>Copy a feed link into your reader. Choose Atom for full posts or RSS for summaries.</p>
+    <div class="feed-row">
+      <h2 id="blog">Development blog</h2>
+      <FeedLinks url="/" title="the development blog" />
+    </div>
+    <div class="feed-row">
+      <h2 id="documentation">Documentation</h2>
+      <FeedLinks url="/docs/" title="the manual" atomOnly />
+    </div>
+    {directories.map((directory) => {
+      const groups = archives.filter((a) => a.directory === directory)
+      return (
+        groups.length > 0 && (
+          <>
+            <h2 id={directory}>{directory === 'topics' ? 'Topics' : 'Tags'}</h2>
+            <ul class="archive-feeds">
+              {groups.map((group) => (
+                <li class="feed-row">
+                  <a href={group.url}>{group.name}</a>
+                  <FeedLinks url={group.url} title={group.title} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      )
+    })}
+  </div>
+</Site>

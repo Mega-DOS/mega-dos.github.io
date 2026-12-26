@@ -1,0 +1,107 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import DateStamp from '../../components/DateStamp.astro'
+import DesignCredit from '../../components/DesignCredit.astro'
+import { design } from '../../lib/content'
+export async function getStaticPaths() {
+  const docs = await design()
+  return docs.map((page) => ({
+    params: { slug: page.slug },
+    props: {
+      page,
+      group: docs
+        .filter((d) => d.kind === page.kind)
+        .map(({ url, number, heading }) => ({ url, number, heading })),
+    },
+  }))
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { page, group } = Astro.props
+const spec = page.kind === 'Spec'
+const label = spec ? 'Specifications' : 'Architecture decisions'
+const index = group.findIndex((doc) => doc.url === page.url)
+const prev = group[index - 1],
+  next = group[index + 1]
+const number = page.kind + ' ' + page.number
+---
+
+<Site
+  section="Design"
+  type="TechArticle"
+  title={page.title}
+  label={number}
+  source={page.source}
+  description={page.description}
+  modified={page.modified}
+>
+  <div class="wrap manual design">
+    <aside>
+      <a class="back" href={spec ? '/design/#specifications' : '/design/#decisions'}>
+        ← {label}
+      </a>
+      <nav aria-label="Document navigation">
+        {page.toc.length > 0 ? (
+          <>
+            <p>On this page</p>
+            {page.toc.map((h) => (
+              <a href={'#' + h.id}>{h.label}</a>
+            ))}
+          </>
+        ) : (
+          <>
+            <p>Other {spec ? 'specifications' : 'decisions'}</p>
+            {group
+              .filter((d) => d.url !== page.url)
+              .map((doc) => (
+                <a href={doc.url}>
+                  {doc.number} · {doc.heading}
+                </a>
+              ))}
+          </>
+        )}
+      </nav>
+    </aside>
+    <article>
+      <header>
+        <p class="eyebrow">{number}</p>
+        <h1 id={page.headingId}>{page.heading}</h1>
+        <div class="byline">
+          Updated <DateStamp date={page.modified} /> ·
+          <a href={page.source}>
+            View source <Icon name="external" />
+          </a>
+        </div>
+      </header>
+      {page.toc.length > 0 && (
+        <details class="mobile-toc">
+          <summary>On this page</summary>
+          {page.toc.map((h) => (
+            <a href={'#' + h.id}>{h.label}</a>
+          ))}
+        </details>
+      )}
+      <div class="prose" set:html={page.html} />
+      <DesignCredit revision={page.revision} />
+      <nav class="pager" aria-label={'More ' + label.toLowerCase()}>
+        {prev && (
+          <a href={prev.url}>
+            <small>
+              ← {page.kind} {prev.number}
+            </small>
+            {prev.heading}
+          </a>
+        )}
+        {next && (
+          <a class="next" href={next.url}>
+            <small>
+              {page.kind} {next.number} →
+            </small>
+            {next.heading}
+          </a>
+        )}
+      </nav>
+    </article>
+  </div>
+</Site>

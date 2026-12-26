@@ -1,0 +1,48 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import Site from '../../layouts/Site.astro'
+import PostMeta from '../../components/PostMeta.astro'
+import Tags from '../../components/Tags.astro'
+import Pager from '../../components/Pager.astro'
+import { blog } from '../../lib/content'
+export async function getStaticPaths() {
+  const { posts } = await blog()
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, older: posts[i + 1], newer: posts[i - 1] },
+  }))
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { post, older, newer } = Astro.props
+---
+
+<Site
+  type="BlogPosting"
+  section="Blog"
+  title={post.title}
+  description={post.seo_description ?? post.description}
+  author={post.author}
+  label={post.topic ?? 'Development blog'}
+  image={post.image}
+  hero_alt={post.hero_alt}
+  published={post.date}
+  modified={post.last_modified_at ?? post.date}
+  tags={post.tags}
+>
+  <article class="wrap reading">
+    <a class="back" href="/blog/">
+      ← Development blog
+    </a>
+    <header>
+      <PostMeta post={post} />
+      <h1>{post.title}</h1>
+      <p class="byline">{post.author}</p>
+      <Tags tags={post.tags} />
+    </header>
+    {post.hero_alt && (
+      <img class="post-hero" src={post.image} alt={post.hero_alt} fetchpriority="high" />
+    )}
+    <div class="prose" set:html={post.html} />
+    <Pager blog label="More posts" previous={older} next={newer} />
+  </article>
+</Site>

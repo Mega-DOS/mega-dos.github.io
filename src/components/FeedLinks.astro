@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro'
+interface Props {
+  url: string
+  title: string
+  atomOnly?: boolean
+}
+const { url, title, atomOnly } = Astro.props
+---
+
+<span class="feed-links">
+  <Icon name="feed" />
+  <a href={url + 'feed.xml'} type="application/atom+xml" aria-label={'Atom feed for ' + title}>
+    Atom
+  </a>
+  {!atomOnly && (
+    <a href={url + 'rss.xml'} type="application/rss+xml" aria-label={'RSS feed for ' + title}>
+      RSS
+    </a>
+  )}
+</span>

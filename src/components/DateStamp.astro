@@ -1,0 +1,18 @@
+---
+import { iso } from '../lib/content'
+interface Props {
+  date: Date | string
+}
+const { date } = Astro.props
+// Design bylines display the calendar day from the original Git timestamp.
+const day = typeof date === 'string' ? new Date(date.slice(0, 10)) : date
+---
+
+<time datetime={iso(date)}>
+  {day.toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  })}
+</time>

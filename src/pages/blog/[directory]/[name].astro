@@ -1,0 +1,43 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import Site from '../../../layouts/Site.astro'
+import FeedLinks from '../../../components/FeedLinks.astro'
+import PostRow from '../../../components/PostRow.astro'
+import { blog } from '../../../lib/content'
+export async function getStaticPaths() {
+  const { archives } = await blog()
+  return archives.map((group) => ({
+    params: { directory: group.directory, name: group.url.split('/').at(-2)! },
+    props: { group },
+  }))
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { group } = Astro.props
+---
+
+<Site
+  type="CollectionPage"
+  section="Blog"
+  label={'Blog ' + group.directory}
+  title={group.title}
+  description={group.description}
+  archive
+>
+  <div class="wrap reading archive">
+    <nav class="archive-nav" aria-label="Blog">
+      <a class="back" href={'/blog/' + group.directory + '/'}>
+        ← All {group.directory}
+      </a>
+      <a class="back" href="/blog/">
+        All posts →
+      </a>
+    </nav>
+    <div class="section-title">
+      <h1>{group.title}</h1>
+      <FeedLinks url={group.url} title={group.title} />
+    </div>
+    {group.posts.map((post) => (
+      <PostRow post={post} />
+    ))}
+  </div>
+</Site>

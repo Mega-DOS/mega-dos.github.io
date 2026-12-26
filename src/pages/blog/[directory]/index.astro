@@ -1,0 +1,45 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import Site from '../../../layouts/Site.astro'
+import Icon from '../../../components/Icon.astro'
+import { blog } from '../../../lib/content'
+import { directories } from '../../../lib/archives'
+export async function getStaticPaths() {
+  const { archives } = await blog()
+  return directories.map((directory) => ({
+    params: { directory },
+    props: { directory, groups: archives.filter((a) => a.directory === directory) },
+  }))
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { directory, groups } = Astro.props
+const title = 'Blog ' + directory
+const description =
+  directory === 'tags'
+    ? 'Browse the Mega-DOS development blog by tag across all topics.'
+    : 'Browse the Mega-DOS development blog by topic and see how many posts are in each archive.'
+---
+
+<Site type="CollectionPage" section="Blog" title={title} description={description}>
+  <div class="wrap reading archive">
+    <a class="back" href="/blog/">
+      ← Development blog
+    </a>
+    <div class="section-title">
+      <h1>{title}</h1>
+    </div>
+    <ul class={'archive-index ' + directory + '-index'}>
+      {groups.map(({ name, url, posts }) => (
+        <li>
+          <a href={url}>
+            <span>{name}</span>
+            <small>
+              {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+            </small>
+            <Icon name="chevron" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Site>

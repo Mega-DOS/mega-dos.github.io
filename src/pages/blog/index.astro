@@ -1,0 +1,34 @@
+---
+import Site from '../../layouts/Site.astro'
+import PostRow from '../../components/PostRow.astro'
+import Icon from '../../components/Icon.astro'
+import { blog } from '../../lib/content'
+import { directories } from '../../lib/archives'
+const { posts, archives } = await blog()
+---
+
+<Site
+  type="CollectionPage"
+  section="Blog"
+  title="Development blog"
+  description="Follow the design, experiments and first boots of Mega-DOS."
+>
+  <div class="wrap reading archive">
+    <div class="section-title">
+      <h1>Development blog</h1>
+      <nav class="archive-links" aria-label="Blog">
+        {directories
+          .filter((dir) => archives.some((a) => a.directory === dir))
+          .map((dir) => (
+            <a href={'/blog/' + dir + '/'}>{dir === 'topics' ? 'Topics' : 'Tags'}</a>
+          ))}
+        <a href="/feeds/">
+          <Icon name="feed" /> Subscribe
+        </a>
+      </nav>
+    </div>
+    {posts.map((post) => (
+      <PostRow post={post} />
+    ))}
+  </div>
+</Site>

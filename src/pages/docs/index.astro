@@ -1,0 +1,49 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import DocRow from '../../components/DocRow.astro'
+import { manual } from '../../lib/content'
+const docs = await manual()
+---
+
+<Site
+  type="CollectionPage"
+  section="Documentation"
+  title="Documentation"
+  description="Boot the Mega-DOS monitor in QEMU, inspect its memory and try the Stage 0 commands."
+>
+  <div class="wrap reading archive">
+    <div class="section-title">
+      <h1>Documentation</h1>
+      <a href="/feeds/#documentation">
+        <Icon name="feed" /> Subscribe
+      </a>
+    </div>
+    <p class="design-pointer">
+      Looking for the <a href="/design/#specifications">specifications</a> or{' '}
+      <a href="/design/#decisions">architecture decisions</a>?
+    </p>
+    {Array.from(
+      Map.groupBy(docs, (doc) => doc.group),
+      ([name, items]) => (
+        <section class="group">
+          <h2>{name}</h2>
+          {items.map((doc) => (
+            <DocRow doc={doc} />
+          ))}
+        </section>
+      ),
+    )}
+    <section class="group prose">
+      <h2>Project sources</h2>
+      <p>
+        Trace the{' '}
+        <a href="https://github.com/Mega-DOS/MD-Core/blob/main/CONTEXT-MAP.md">
+          running code in MD-Core
+        </a>{' '}
+        or visit the <a href="https://github.com/Mega-DOS/MD-Design">MD-Design repository</a> for
+        the research behind the system.
+      </p>
+    </section>
+  </div>
+</Site>

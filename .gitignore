@@ -44,3 +44,9 @@ $RECYCLE.BIN/
 /.jekyll-metadata
 /.sass-cache/
 /node_modules/
+
+# Astro and external checkouts
+/.astro/
+/dist/
+/vendor/MD-Design/
+/vendor/MD-Core/

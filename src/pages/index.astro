@@ -1,0 +1,66 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
+import PostRow from '../components/PostRow.astro'
+import DocRow from '../components/DocRow.astro'
+import { blog, manual } from '../lib/content'
+const { posts } = await blog()
+const docs = await manual()
+---
+
+<Site section="/" type="WebSite">
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">
+          <span></span>Stage 0 <b>/</b> In development
+        </p>
+        <h1>
+          <img src="/assets/title.svg" width="548" height="108" alt="Mega-DOS" />
+        </h1>
+        <p class="pitch">
+          An open-source operating system for x86&#8209;64. Our goal is to rebuild the whole system
+          from source in 128&nbsp;MiB of RAM.
+        </p>
+        <div class="actions">
+          <a class="button" href="/docs/quick-start/">
+            Get started <Icon name="arrow" />
+          </a>
+          <a class="button outline" href="https://github.com/Mega-DOS/MD-Core">
+            <Icon name="code" /> View source
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap home">
+    <section>
+      <div class="section-title">
+        <h2>
+          <Icon name="terminal" /> Latest posts
+        </h2>
+        <a href="/blog/">
+          All posts <Icon name="arrow" />
+        </a>
+      </div>
+      {posts.slice(0, 3).map((post) => (
+        <PostRow post={post} home />
+      ))}
+    </section>
+    <section>
+      <div class="section-title">
+        <h2>
+          <Icon name="book" /> Documentation
+        </h2>
+        <a href="/docs/">
+          All docs <Icon name="arrow" />
+        </a>
+      </div>
+      {docs
+        .filter((doc) => doc.featured)
+        .map((doc) => (
+          <DocRow doc={doc} />
+        ))}
+    </section>
+  </div>
+</Site>

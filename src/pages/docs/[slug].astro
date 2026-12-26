@@ -1,0 +1,52 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import Site from '../../layouts/Site.astro'
+import DateStamp from '../../components/DateStamp.astro'
+import Pager from '../../components/Pager.astro'
+import { manual } from '../../lib/content'
+export async function getStaticPaths() {
+  const docs = await manual()
+  return docs.map((doc, index) => ({ params: { slug: doc.slug }, props: { docs, index } }))
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { docs, index } = Astro.props
+const page = docs[index]
+---
+
+<Site
+  type="TechArticle"
+  section="Documentation"
+  title={page.title}
+  label={'Manual / ' + page.group}
+  author={page.author}
+  description={page.seo_description ?? page.description}
+  image={page.image}
+  modified={page.last_modified_at ?? page.date}
+>
+  <div class="wrap manual">
+    <nav aria-label="Documentation">
+      <a class="back" href="/docs/">
+        ← Documentation
+      </a>
+      {docs.map((doc, i) => (
+        <>
+          {doc.group !== docs[i - 1]?.group && <p>{doc.group}</p>}
+          <a href={doc.url} aria-current={i === index ? 'page' : undefined}>
+            {doc.title}
+          </a>
+        </>
+      ))}
+    </nav>
+    <article>
+      <header>
+        <p class="eyebrow">{page.group}</p>
+        <h1>{page.title}</h1>
+      </header>
+      <div class="prose" set:html={page.html} />
+      <p class="byline">
+        {page.author} · Updated <DateStamp date={page.date} />
+      </p>
+      <Pager label="More documentation" previous={docs[index - 1]} next={docs[index + 1]} />
+    </article>
+  </div>
+</Site>

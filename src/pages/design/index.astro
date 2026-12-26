@@ -1,0 +1,60 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import DesignCredit from '../../components/DesignCredit.astro'
+import { design } from '../../lib/content'
+const docs = await design()
+const revision = docs[0].revision
+const sections = [
+  { kind: 'Spec', id: 'specifications', title: 'Design specifications' },
+  { kind: 'ADR', id: 'decisions', title: 'Architecture decision records' },
+]
+---
+
+<Site
+  section="Design"
+  type="CollectionPage"
+  title="System design"
+  description="Read the Mega-DOS design specifications and architecture decision records, from the reference machine to the native tools."
+>
+  <div class="wrap archive design-index">
+    <header>
+      <p class="eyebrow">MD-Design</p>
+      <h1>System design</h1>
+      <p>
+        The specifications describe what Mega-DOS should do. The architecture decision records
+        (ADRs) explain why we chose each approach. For what runs today, see the{' '}
+        <a href="/docs/">manual</a>.
+      </p>
+    </header>
+    <nav class="design-links" aria-label="Design sections">
+      <a href="#specifications">Specifications</a>
+      <a href="#decisions">Architecture decisions</a>
+      <a href={'https://github.com/Mega-DOS/MD-Design/blob/' + revision + '/GLOSSARY.md'}>
+        Glossary <Icon name="external" />
+      </a>
+    </nav>
+    {sections.map(({ kind, id, title }) => {
+      const entries = docs.filter((d) => d.kind === kind)
+      return (
+        <section class="design-list" id={id}>
+          <div class="section-title">
+            <h2>{title}</h2>
+            <span>{entries.length} documents</span>
+          </div>
+          {entries.map((doc) => (
+            <a class="doc-row" href={doc.url}>
+              <span class="number">{doc.number}</span>
+              <div>
+                <strong>{doc.heading}</strong>
+                <p>{doc.description}</p>
+              </div>
+              <Icon name="chevron" />
+            </a>
+          ))}
+        </section>
+      )
+    })}
+    <DesignCredit revision={revision} />
+  </div>
+</Site>
